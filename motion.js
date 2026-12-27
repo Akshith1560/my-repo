@@ -1,10 +1,42 @@
 const $=s=>document.querySelector(s)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const links=[...document.querySelectorAll('nav a')]
+const theme=$('#theme')
+function setTheme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ theme.textContent=dark?'☀':'☾'
+ theme.title=dark?'Use light mode':'Use dark mode'
+ theme.setAttribute('aria-pressed',dark)
+}
+setTheme(document.documentElement.dataset.theme==='dark')
+theme.onclick=()=>{
+ setTheme(document.documentElement.dataset.theme!=='dark')
+ try{localStorage.theme=document.documentElement.dataset.theme}catch{}
+}
+const scenes=[...document.querySelectorAll('.cards a,.list a,article,section>h2,ol,footer')]
+for(const el of scenes)el.classList.add('scene')
+const orbit=$('#orbit')
+for(let i=0;i<112;i++){
+ const star=document.createElement('span')
+ const angle=i*2.4,radius=.78+.25*Math.sin(i*11)
+ star.style.setProperty('--dx',46*Math.cos(angle)*radius+'vw')
+ star.style.setProperty('--dy',230*Math.sin(angle)*radius+'px')
+ star.style.color=['#ff483c','#ffc36c','#af9aff','#6fefdc'][i%4]
+ star.style.animationDelay=-(i%17)*.31+'s'
+ orbit.append(star)
+}
 function update(){
+ const bounds=scenes.map(el=>{let top=-scrollY;for(let n=el;n;n=n.offsetParent)top+=n.offsetTop;return {top}})
  const end=document.documentElement.scrollHeight-innerHeight
  $('.progress').style.transform='scaleX('+scrollY/Math.max(1,end)+')'
- const timeline=$('ol').getBoundingClientRect()
+ bounds.forEach(({top},i)=>{
+  const el=scenes[i]
+  const delay=el.matches('.tiles article,.cards a')?Array.from(el.parentElement.children).indexOf(el)*.04:0
+  const progress=Math.max(0,Math.min(1,((innerHeight-top)/innerHeight-delay)/.29))
+  el.style.setProperty('--p',scrollY>=end-1||reduced.matches?1:progress.toFixed(3))
+ })
+ $('.band').style.setProperty('--shift',reduced.matches?'0%':(-scrollY/Math.max(1,end)*33)+'%')
+ const timeline={top:bounds[scenes.indexOf($('ol'))].top,height:$('ol').offsetHeight}
  $('ol').style.setProperty('--fill',Math.max(0,Math.min(1,(innerHeight*.75-timeline.top)/timeline.height)))
  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
  $('#menu span').textContent=scrollY+innerHeight>=document.documentElement.scrollHeight-2?'Contact':current?.textContent||'Home'
@@ -12,19 +44,9 @@ function update(){
 }
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
+addEventListener('load',update)
+reduced.addEventListener('change',update)
 update()
-if(!reduced.matches){
- const observer=new IntersectionObserver(entries=>{
-  for(const e of entries)if(e.isIntersecting){
-   e.target.classList.add('visible')
-   observer.unobserve(e.target)
-  }
- })
- document.querySelectorAll('.cards a,.list a,li,article,h2,footer').forEach(el=>{
-  el.classList.add('reveal')
-  observer.observe(el)
- })
-}
 const track=$('#track'),ctx=track.getContext('2d')
 let tilt=0,aim=0,position=reduced.matches?0:-1,target=0,frame=0,last=0
 const stops=[['Projects','work'],['Skills','skills'],['Journey','journey'],['Contact','contact']]
@@ -252,9 +274,11 @@ $('#copy').onclick=async e=>{
 
 // One cancellable sequence for the opening, replay and closing credits.
 const film=$('#cinema'),cursor=$('#pointer')
+const lights=$('#cinema video')
 let animations=[],session=0
 function stopFilm(){
  session++
+ lights.pause()
  for(const a of animations)a.cancel()
  animations=[]
  film.hidden=cursor.hidden=true
@@ -270,13 +294,24 @@ async function playFilm(outro=false){
  const run=session
  const parts=['.open','#greeting','h1','.degree','.actions','figure'].map($)
  film.hidden=false
- $('#cinema strong').textContent=outro?'Thank you':'AI'
- $('#cinema strong').style.fontSize=outro?'10vw':''
- animatePart($('#rays'),[{transform:'scaleX(.005)',opacity:0},{transform:'scaleX(.12)',opacity:1,offset:.5},{transform:'scaleX(1.4)',opacity:.6}],1150)
- animatePart($('#cinema strong'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.48},{opacity:1,transform:'scale(1.06)',offset:.8},{opacity:0,transform:'scale(1.4)'}],outro?2200:1150)
+ const mark=$('#mark')
+ mark.style.display=outro?'none':'block'
+ $('#cinema strong').style.display=outro?'block':'none'
+ lights.style.display=outro?'none':'block'
  try{
-  const curtain=animatePart(film,[{opacity:1},{opacity:0}],240,outro?2060:940)
-  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],1200)
+  if(outro){
+   animatePart($('#cinema strong'),[{opacity:0,scale:'.6'},{opacity:1,scale:'1',offset:.4},{opacity:0,scale:'1.15'}],2100)
+  }else{
+   lights.currentTime=0
+   const paths=mark.querySelectorAll('path')
+   paths.forEach((path,i)=>animatePart(path,[{strokeDashoffset:160},{strokeDashoffset:0}],410,i*275))
+   await animatePart(mark,[{scale:'1'},{scale:'1.12',offset:.72},{scale:'14',translate:'-7% 0'}],1640).finished
+   if(run!==session)return
+   lights.play().catch(()=>{})
+   animatePart(lights,[{opacity:0},{opacity:1}],140)
+  }
+  const curtain=animatePart(film,[{opacity:1},{opacity:0}],260,outro?1870:1370)
+  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],1700)
   await curtain.finished
   if(run!==session)return
   if(!outro){
@@ -285,11 +320,11 @@ async function playFilm(outro=false){
     const r=el.getBoundingClientRect()
     const x=Math.max(8,Math.min(innerWidth-112,r.left+Math.min(r.width*.72,250)))
     const y=Math.min(innerHeight-65,r.top+r.height*.55)
-    animatePart(el,[{clipPath:'inset(0 100% 0 0)',opacity:.1,translate:'0 10px'},{clipPath:'inset(0)',opacity:1,translate:'0 0'}],350,index*182)
+    animatePart(el,[{clipPath:'inset(0 100% 0 0)',opacity:.1,translate:'0 10px'},{clipPath:'inset(0)',opacity:1,translate:'0 0'}],430,index*245)
     return {transform:'translate('+x+'px,'+y+'px)'}
    })
    film.hidden=true
-   await animatePart(cursor,[...path,{...path.at(-1),opacity:0}],1300).finished
+   await animatePart(cursor,[...path,{...path.at(-1),opacity:0}],1700).finished
   }
  }catch{}finally{if(run===session)stopFilm()}
 }
