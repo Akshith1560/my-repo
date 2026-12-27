@@ -13,7 +13,7 @@ theme.onclick=()=>{
  setTheme(document.documentElement.dataset.theme!=='dark')
  try{localStorage.theme=document.documentElement.dataset.theme}catch{}
 }
-const scenes=[...document.querySelectorAll('.cards a,.list a,article,section>h2,ol,footer')]
+const scenes=[...document.querySelectorAll('.bio,figure,.heading,.cards a,.list a,article,section>h2,ol,footer')]
 for(const el of scenes)el.classList.add('scene')
 const orbit=$('#orbit')
 for(let i=0;i<112;i++){
@@ -26,14 +26,15 @@ for(let i=0;i<112;i++){
  orbit.append(star)
 }
 function update(){
- const bounds=scenes.map(el=>{let top=-scrollY;for(let n=el;n;n=n.offsetParent)top+=n.offsetTop;return {top}})
+ const bounds=scenes.map(el=>{let top=-scrollY;for(let n=el;n;n=n.offsetParent)top+=n.offsetTop;return {top,height:el.offsetHeight}})
  const end=document.documentElement.scrollHeight-innerHeight
  $('.progress').style.transform='scaleX('+scrollY/Math.max(1,end)+')'
- bounds.forEach(({top},i)=>{
+ bounds.forEach(({top,height},i)=>{
   const el=scenes[i]
   const delay=el.matches('.tiles article,.cards a')?Array.from(el.parentElement.children).indexOf(el)*.04:0
-  const progress=Math.max(0,Math.min(1,((innerHeight-top)/innerHeight-delay)/.29))
-  el.style.setProperty('--p',scrollY>=end-1||reduced.matches?1:progress.toFixed(3))
+  const progress=Math.max(0,Math.min(1,(top+height)/Math.min(150,innerHeight*.19),((innerHeight-top)/innerHeight-delay)/.29))
+  const value=reduced.matches||(scrollY>=end-1&&top>0)?'1':progress.toFixed(3)
+  if(el.style.getPropertyValue('--p')!==value)el.style.setProperty('--p',value)
  })
  $('.band').style.setProperty('--shift',reduced.matches?'0%':(-scrollY/Math.max(1,end)*33)+'%')
  const timeline={top:bounds[scenes.indexOf($('ol'))].top,height:$('ol').offsetHeight}
