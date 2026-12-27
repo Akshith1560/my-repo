@@ -1,30 +1,38 @@
 const $=s=>document.querySelector(s)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const links=[...document.querySelectorAll('nav a')]
+const theme=$('#theme'),root=document.documentElement
+theme.setAttribute('aria-pressed',root.classList.contains('dark'))
+theme.onclick=()=>{
+ const dark=root.classList.toggle('dark')
+ theme.setAttribute('aria-pressed',dark)
+ try{localStorage.setItem('theme',dark?'dark':'light')}catch{}
+}
+const scenes=[...document.querySelectorAll('.bio,figure,.cards a,.list a,li,article,section>h2,.heading,footer')]
 function update(){
+ if(!reduced.matches){
+  const edge=Math.min(150,innerHeight*.19)
+  const amounts=scenes.map(el=>{
+   const r=el.getBoundingClientRect()
+   return Math.max(0,Math.min(1,(innerHeight-r.top)/edge,r.bottom/edge))
+  })
+  scenes.forEach((el,i)=>{
+   const value=amounts[i].toFixed(3)
+   if(el.style.getPropertyValue('--shown')!==value)el.style.setProperty('--shown',value)
+  })
+ }
  const end=document.documentElement.scrollHeight-innerHeight
  $('.progress').style.transform='scaleX('+scrollY/Math.max(1,end)+')'
  const timeline=$('ol').getBoundingClientRect()
  $('ol').style.setProperty('--fill',Math.max(0,Math.min(1,(innerHeight*.75-timeline.top)/timeline.height)))
  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
- $('#menu span').textContent=scrollY+innerHeight>=document.documentElement.scrollHeight-2?'Contact':current?.textContent||'Home'
+ const label=scrollY>=end-2?'Contact':current?.textContent||'Home'
+ if($('#menu span').textContent!==label)$('#menu span').textContent=label
  links.forEach(a=>a===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
 }
 addEventListener('scroll',update,{passive:true})
 addEventListener('resize',update)
 update()
-if(!reduced.matches){
- const observer=new IntersectionObserver(entries=>{
-  for(const e of entries)if(e.isIntersecting){
-   e.target.classList.add('visible')
-   observer.unobserve(e.target)
-  }
- })
- document.querySelectorAll('.cards a,.list a,li,article,h2,footer').forEach(el=>{
-  el.classList.add('reveal')
-  observer.observe(el)
- })
-}
 const track=$('#track'),ctx=track.getContext('2d')
 let tilt=0,aim=0,position=reduced.matches?0:-1,target=0,frame=0,last=0
 const stops=[['Projects','work'],['Skills','skills'],['Journey','journey'],['Contact','contact']]
@@ -252,8 +260,10 @@ $('#copy').onclick=async e=>{
 
 // One cancellable sequence for the opening, replay and closing credits.
 const film=$('#cinema'),cursor=$('#pointer')
-let animations=[],session=0
+let beamTimer,animations=[],session=0
 function stopFilm(){
+ clearTimeout(beamTimer)
+ $('#rays').pause()
  session++
  for(const a of animations)a.cancel()
  animations=[]
@@ -272,15 +282,27 @@ async function playFilm(outro=false){
  film.hidden=false
  $('#cinema strong').textContent=outro?'Thank you':'AI'
  $('#cinema strong').style.fontSize=outro?'10vw':''
- animatePart($('#rays'),[{transform:'scaleX(.005)',opacity:0},{transform:'scaleX(.12)',opacity:1,offset:.5},{transform:'scaleX(1.4)',opacity:.6}],1150)
- animatePart($('#cinema strong'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.48},{opacity:1,transform:'scale(1.06)',offset:.8},{opacity:0,transform:'scale(1.4)'}],outro?2200:1150)
+ const rays=$('#rays')
+ rays.currentTime=0
+ const delay=outro?0:1480
+ beamTimer=setTimeout(()=>rays.play().catch(()=>{}),delay)
+ animatePart(rays,[{opacity:0},{opacity:1,offset:.07},{opacity:1,offset:.9},{opacity:0}],1840,delay)
+ const title=$('#cinema strong')
+ animatePart(title,outro?[{opacity:0},{opacity:1,offset:.55},{opacity:1}]:[
+  {clipPath:'inset(100% 0 0)',transform:'scale(.82)'},
+  {clipPath:'inset(0)',transform:'scale(1)',offset:.34},
+  {transform:'scale(1.08)',offset:.75},
+  {transform:'scale(7) translateX(-32%)',opacity:1,offset:.94},
+  {transform:'scale(9) translateX(-36%)',opacity:0}
+ ],outro?2200:1620).effect.updateTiming({easing:'linear'})
  try{
-  const curtain=animatePart(film,[{opacity:1},{opacity:0}],240,outro?2060:940)
-  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],1200)
+  const curtain=animatePart(film,[{opacity:1},{opacity:0}],240,outro?2240:3160)
+  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],3420)
   await curtain.finished
   if(run!==session)return
   if(!outro){
    cursor.hidden=false
+   animatePart($("h1"),[{color:"transparent",webkitTextStroke:"1px var(--violet)"},{color:"var(--ink)",webkitTextStroke:"0px transparent"}],450,390)
    const path=parts.map((el,index)=>{
     const r=el.getBoundingClientRect()
     const x=Math.max(8,Math.min(innerWidth-112,r.left+Math.min(r.width*.72,250)))
@@ -309,5 +331,5 @@ function motionPreference(){
  if(reduced.matches)stopFilm()
 }
 motionPreference()
-reduced.addEventListener('change',motionPreference)
+reduced.addEventListener('change',()=>{motionPreference();update()})
 if(!location.hash&&scrollY===0)playFilm()

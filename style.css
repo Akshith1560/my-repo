@@ -144,3 +144,49 @@ footer .actions{flex-wrap:wrap}
 .logo{padding:2px 8px;border-radius:16px;background:#fafaffad;backdrop-filter:blur(14px)}
 article,.list a,.cards a{backdrop-filter:none}
 .tiles article,#education article{background-clip:padding-box}
+
+body{max-width:none;padding:0 clamp(16px,3.6vw,100px)}
+section,footer{margin-bottom:clamp(40px,4vw,80px)}
+.tools{display:flex;align-items:center;gap:10px}
+#theme{border-radius:50%;background:#ffffffbe;border:1px solid white;width:42px;height:42px;font:24px Arial}
+#theme:before{content:'☾'}
+.dark #theme:before{content:'☀'}
+.island{z-index:2}
+#spoken{display:grid;gap:10px}
+#spoken span{border-top:1px solid #15172c36;padding-top:10px}
+#education p:last-child{margin-bottom:0}
+@media(min-width:901px){
+.intro{padding:1vw 0 0}
+h1{font-size:7vw}
+.degree{font-size:max(18px,1.55vw);max-width:36em}
+h2{font-size:4.4vw;margin-bottom:1.6vw}
+h3{font-size:max(22px,1.75vw)}
+article,.cards a{padding:1.65vw}
+.tiles h3{margin-top:1.6vw}
+.tiles p,.cards p,#education p,li p,.list a{font-size:max(16px,1.15vw)}
+.groups span,.actions>*,.open,code{font-size:max(14px,1.02vw)}
+.cover{height:14vw}
+.split{gap:18px}
+#journey .split{align-items:stretch}
+ol{display:flex;flex-direction:column;justify-content:space-around}
+.local iframe{height:max(245px,18vw)}
+}
+@media(min-width:1550px){.groups{grid-template-columns:repeat(6,1fr)}.groups article{grid-column:span 2}.groups article:nth-last-child(-n+4){grid-column:span 3}}
+@media(max-width:900px){.intro{padding:14px 0 0;gap:8px}.degree{max-width:none;margin:24px 0}figure{max-width:660px}.tiles h3{margin-top:14px}}
+@media(max-width:550px){.gh{display:none}.intro{gap:16px}.actions{gap:7px}.actions>*{padding:12px}.island:has([aria-expanded=true]){width:min(352px,96vw)}}
+.dark{color-scheme:dark;--ink:#f5f3ff;--line:#ffffff35;--violet:#bfabff;background:#0e0e1b}
+.dark body:before{opacity:.23}
+.dark .light{opacity:.09}
+.dark :is(.logo,.gh,#theme,.open,.controls,#switch,#zones button,.list a,.cards a,.groups article,.map){background:#171728e8;border-color:#ffffff29;box-shadow:inset 0 1px #ffffff12}
+.dark .groups article{border-top-color:#aa96ff}
+.dark .groups article:nth-child(3n){border-top-color:#ff9b7a}
+.dark .groups article:nth-child(3n+1){border-top-color:#64e1bb}
+.dark :is(p,em){color:#dcd9ef}
+.dark :is(li small,code){color:#cabcff}
+.dark .open{color:#89ffca}
+.dark .groups span{background:#35334d}
+.dark :is(.tiles,#education) :is(article,p,strong){color:#19192f}
+.dark .actions>*,.dark #zones [aria-pressed=true]{color:#19192f;background:#d6caff}
+.dark .actions>:first-child{background:#abf9db}
+.dark .stickers{color:#18192b}
+.dark #knot{filter:hue-rotate(105deg)}

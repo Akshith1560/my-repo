@@ -1,19 +1,22 @@
-#cinema{position:fixed;inset:0;z-index:20;background:#090911;display:grid;place-items:center;overflow:hidden}
-#cinema strong{font:bold clamp(82px,16vw,230px) Space;letter-spacing:-.11em;color:white;text-shadow:0 0 40px #c5adff;z-index:1;padding-right:.1em}
+#cinema{background:black}
+#rays{position:absolute;width:100%;height:100%;object-fit:cover}
+#cinema{position:fixed;inset:0;z-index:20;background:black;display:grid;place-items:center;overflow:hidden}
+#cinema strong{font:bold clamp(82px,16vw,230px) Space;letter-spacing:-.11em;color:#f4081b;text-shadow:0 4px #78000a,0 0 26px #eb000233;z-index:1;padding-right:.1em}
 #cinema button{position:absolute;bottom:9%;z-index:2;color:white;border:1px solid #ffffff60;padding:9px 25px;border-radius:32px}
-#rays{position:absolute;inset:-30%;rotate:-9deg;background:repeating-linear-gradient(90deg,#100723 0%,#ff3e5b 2%,#ffab67 2.2%,#21082c 4%,#614fff 6%,#5efcca 6.4%,#05061a 8%,#c8288a 11%,#100723 12%);filter:blur(6px)}
 #pointer{position:fixed;pointer-events:none;z-index:10;top:0;left:0}
 #pointer b{position:absolute;top:26px;left:21px;padding:3px 12px;background:#643ff2;color:white;font-size:13px;border-radius:15px}
 @media(prefers-reduced-motion:no-preference){
 html{scroll-behavior:smooth}
+:is(.bio,figure,.cards a,.list a,li,article,section>h2,.heading,footer):not(:focus-within){
+ opacity:var(--shown,1);scale:calc(.93 + .07 * var(--shown,1));transition-property:color,background,transform
+}
+
 .stickers b{animation:float 4s ease-in-out infinite alternate}
 .stickers b:nth-child(2){animation-delay:-2s}
 .stickers b:last-child{animation-delay:-3s}
 @keyframes float{to{translate:0 -12px;rotate:3deg}}
 .open i,.pin{animation:pulse 2s infinite}
 @keyframes pulse{from{box-shadow:0 0 0 0 #23b88c66}to{box-shadow:0 0 0 11px transparent}}
-.reveal{opacity:0;translate:0 24px;transition:opacity .6s,translate .6s,transform .3s}
-.reveal.visible,.reveal:focus-within{opacity:1;translate:none}
 .cards a:hover,.tiles article:hover{transform:translateY(-7px) rotate(-1deg)}
 .list a:hover{transform:translateX(5px)}
 nav{animation:appear .35s ease both}
