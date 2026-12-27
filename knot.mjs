@@ -1,6 +1,6 @@
 // Bundle with esbuild knot.mjs --bundle --minify --outfile=art.js (three 0.170.0)
 import {TorusKnotGeometry,Matrix4,Euler} from 'three'
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d')
+const canvas=document.querySelector('#knot'),ctx=canvas.getContext('2d')
 const knot=new TorusKnotGeometry(1,.39,240,32)
 const points=knot.attributes.position.clone()
 let yaw=.3,pitch=.6,drag=null

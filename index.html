@@ -2,17 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Akshith Indla — Full-stack developer</title>
 <meta name="description" content="Akshith Indla’s projects in AI, cloud infrastructure and full-stack development.">
-<link rel="stylesheet" href="style.css"><script defer src="art.js"></script></head>
+<link rel="stylesheet" href="style.css"><script defer src="art.js"></script><link rel="stylesheet" href="motion.css"><script defer src="motion.js"></script></head>
 <body id="top">
-<header><a class="logo" href="#top" aria-label="Akshith Indla home">AI<span>.</span></a>
-<nav><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">About</a></nav>
+<div class="light"></div><header><div class="progress"></div><a class="logo" href="#top" aria-label="Akshith Indla home">AI<span>.</span></a>
+<nav><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">Journey</a></nav>
 <a class="gh" href="https://github.com/Akshith1560">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></header>
 <main>
-<section class="intro"><div><small><i></i> Full-stack developer</small>
+<section class="intro"><div><small><i></i> <span id="greeting">Hello, I’m</span></small>
 <h1>Akshith Indla<span>.</span></h1>
-<p>I build AI tools, cloud services, and web apps that make everyday tasks simpler.</p>
+<p><strong>Full-stack developer</strong> building local AI assistants, cloud services, and tools for students.</p>
 <div class="actions"><a href="#work">View work　<svg style="transform:rotate(135deg)" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="#contact">Get in touch　<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></div></div>
-<figure><canvas aria-label="Interactive trefoil knot. Drag or use arrow keys to rotate." tabindex="0"></canvas><figcaption>Drag to rotate</figcaption></figure></section>
+<figure>
+<div id="play"><canvas id="track" tabindex="0" aria-label="Swipe horizontally or drive with arrow keys or WASD. Press Enter at a stop to visit it."></canvas>
+<div class="controls"><button id="prev" aria-label="Drive backward">◀</button><a id="stop" aria-live="polite" href="#work">Projects ↗</a><button id="next" aria-label="Drive forward">▶</button></div>
+</div><div id="sculpture" hidden><canvas id="knot" aria-label="Interactive trefoil knot. Drag or use arrow keys to rotate." tabindex="0"></canvas><figcaption>Drag to rotate</figcaption></div><button id="switch">Explore 3D knot</button></figure></section>
 <section id="work"><div class="heading"><h2>Selected work</h2><a href="https://github.com/Akshith1560?tab=repositories">All repositories <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></div>
 <div class="cards">
 <a href="https://github.com/Akshith1560/aura-scholar"><div class="cover"><b><svg width="95" height="95" viewBox="-50 -50 100 100" stroke="currentColor" stroke-width="10"><path transform="rotate(0.0)" d="M0 -46V46"/><path transform="rotate(22.5)" d="M0 -46V46"/><path transform="rotate(45.0)" d="M0 -46V46"/><path transform="rotate(67.5)" d="M0 -46V46"/><path transform="rotate(90.0)" d="M0 -46V46"/><path transform="rotate(112.5)" d="M0 -46V46"/><path transform="rotate(135.0)" d="M0 -46V46"/><path transform="rotate(157.5)" d="M0 -46V46"/></svg></b></div><h3>Aura Scholar<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></h3><p>A study planner that divides exam prep time by subject using TG ECET marks.</p><code>Next.js · TypeScript · pgvector</code></a>
@@ -33,6 +36,12 @@
 <dt>AI & analysis</dt><dd>Ollama, vLLM, MCP, OpenAI and Gemini SDKs, local inference, vector search, pandas, Jupyter</dd>
 <dt>Cloud & tooling</dt><dd>Docker, Docker Compose, Terraform, Git, GitHub Actions, Codespaces, Vercel, Railway, Render, Neon, Upstash, Linux, systemd, pnpm, uv, Make</dd>
 <dt>Testing</dt><dd>pytest, pytest-asyncio, Playwright, axe-core, API and accessibility testing</dd></dl></section>
-<section id="about"><h2>About me</h2><p>I’m Akshith, a full-stack developer interested in how software works across different environments. My projects range from a student information system for a local network to cloud tools that multiple AI clients can share.</p></section>
+<section id="about"><h2>My journey</h2>
+<p>Three questions connect my work across networks, local AI, and cloud systems.</p>
+<ol>
+<li><small>01 / Networks</small><h3>How can a school share records locally?</h3><p>My student information system uses a client and server on the same network, so a school can keep its records on site.</p></li>
+<li><small>02 / Local AI</small><h3>What works without an internet connection?</h3><p>For my offline assistant, I paired a React interface with local models running through Ollama or vLLM.</p></li>
+<li><small>03 / Cloud services</small><h3>How can different AI clients share tools?</h3><p>I’m building AetherMCP Cloud around the Model Context Protocol so remote clients can connect to one server.</p></li>
+</ol></section>
 <footer id="contact"><h2>Get in touch<span>.</span></h2><a href="https://github.com/Akshith1560">Find me on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="#top">Back to top <svg style="transform:rotate(-45deg)" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
 </main></body></html>
