@@ -4,18 +4,35 @@
 <meta name="description" content="Akshith Indla’s projects in AI, cloud infrastructure and full-stack development.">
 <link rel="stylesheet" href="style.css"><script defer src="art.js"></script><link rel="stylesheet" href="motion.css"><script defer src="motion.js"></script></head>
 <body id="top">
-<div class="light"></div><header><div class="progress"></div><a class="logo" href="#top" aria-label="Akshith Indla home">AI<span>.</span></a>
-<nav><a href="#work">Work</a><a href="#skills">Skills</a><a href="#about">Journey</a></nav>
-<a class="gh" href="https://github.com/Akshith1560">GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></header>
-<main>
-<section class="intro"><div><small><i></i> <span id="greeting">Hello, I’m</span></small>
-<h1>Akshith Indla<span>.</span></h1>
-<p><strong>Full-stack developer</strong> building local AI assistants, cloud services, and tools for students.</p>
-<div class="actions"><a href="#work">View work　<svg style="transform:rotate(135deg)" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="#contact">Get in touch　<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></div></div>
-<figure>
+<div class="light"></div><header><a class="logo" href="#top">AI<span>.</span></a>
+<div class="island"><button id="menu" aria-expanded="false" aria-controls="links"><i></i><span>Home</span><svg width="17" height="15" viewBox="0 0 17 15" stroke="currentColor" stroke-width="1.7"><path d="M1 5H16M1 10H16"/></svg></button>
+<nav id="links" hidden><a href="#top">Home</a><a href="#about">About</a><a href="#journey">Journey</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#work">Projects</a><a href="#contact">Contact</a><button id="replay">Replay intro</button></nav></div>
+<a class="gh" href="https://github.com/Akshith1560">GitHub ↗</a></header>
+<div class="progress"></div>
+<main><section class="intro"><div class="bio">
+<a class="open" href="#contact"><i></i> Open for opportunities ↗</a>
+<p id="greeting">Hello, I’m</p>
+<h1>Akshith <span>Indla<svg viewBox="0 0 220 20" aria-hidden="true"><path d="M4 16 Q91 -2 214 9 Q102 7 49 17" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span></h1>
+<p class="degree">Diploma student in <strong>Cloud Computing &amp; Big Data.</strong> I build full-stack apps and AI tools that work online and offline.</p>
+<div class="actions"><a href="#work">View projects ↓</a><a href="#contact">Get in touch ↗</a></div></div>
+<figure><div class="stickers" aria-hidden="true"><b>&lt;/&gt;</b><b><svg width="37" viewBox="0 0 50 40"><path fill="currentColor" d="M12 35a11 11 0 0 1 0-22a14 14 0 0 1 27 4a9 9 0 1 1 0 18Z"/></svg></b><b><svg width="35" viewBox="0 0 40 40" stroke="currentColor" stroke-width="5"><path d="M20 1V39 M1 20H39 M6 6L34 34 M6 34L34 6"/></svg></b></div>
 <div id="play"><canvas id="track" tabindex="0" aria-label="Swipe horizontally or drive with arrow keys or WASD. Press Enter at a stop to visit it."></canvas>
-<div class="controls"><button id="prev" aria-label="Drive backward">◀</button><a id="stop" aria-live="polite" href="#work">Projects ↗</a><button id="next" aria-label="Drive forward">▶</button></div>
-</div><div id="sculpture" hidden><canvas id="knot" aria-label="Interactive trefoil knot. Drag or use arrow keys to rotate." tabindex="0"></canvas><figcaption>Drag to rotate</figcaption></div><button id="switch">Explore 3D knot</button></figure></section>
+<div class="controls"><button id="prev" aria-label="Drive backward"><svg width="11" viewBox="0 0 10 12"><path fill="currentColor" d="M10 0L0 6L10 12Z"/></svg></button><a id="stop" aria-live="polite" href="#work">Projects ↗</a><button id="next" aria-label="Drive forward"><svg width="11" viewBox="0 0 10 12"><path fill="currentColor" d="M0 0L10 6L0 12Z"/></svg></button></div>
+</div><div id="sculpture" hidden><canvas id="knot" aria-label="Interactive trefoil knot. Drag or use arrow keys to rotate." tabindex="0"></canvas><figcaption>Drag to rotate</figcaption></div><button id="switch">3D knot</button></figure></section>
+
+<section id="about"><h2>About me<span>.</span></h2><div class="tiles">
+<article><small>01 / Full-stack</small><h3>From syllabus to study plan</h3><p>I built Aura Scholar to help diploma students split their study time across subjects using TG ECET marks.</p></article>
+<article><small>02 / AI</small><h3>Offline by design</h3><p>I paired React with local models so my assistant can answer questions without sending them to a cloud service.</p></article>
+<article><small>03 / Cloud</small><h3>One server, many clients</h3><p>With AetherMCP Cloud, I’m exploring how different AI clients can share tools and data through one protocol.</p></article>
+</div></section>
+<section id="journey"><h2>My journey<span>.</span></h2><div class="split"><ol>
+<li><small>2024</small><h3>Diploma Cloud Computing &amp; Big Data Student</h3></li>
+<li><small>2025</small><h3>Full-Stack Development Journey</h3></li>
+<li><small>2026</small><h3>Artificial Intelligence &amp; Software Engineering</h3></li>
+<li><small>2027 · Planned</small><h3>Cloud &amp; AWS Learning</h3></li>
+</ol><article class="map"><small>Based in Hyderabad, India</small><h3 id="place">Hyderabad</h3><div class="local"><iframe loading="lazy" title="Hyderabad city map" src="https://www.openstreetmap.org/export/embed.html?bbox=78.34%2C17.31%2C78.66%2C17.53&amp;layer=mapnik"></iframe></div><a class="areas" href="https://www.openstreetmap.org/#map=12/17.425/78.528">Tarnaka · Nacharam · Secunderabad ↗</a><div class="atlas" hidden><img src="world.svg" alt="World map"></div><div id="zones"></div><output id="clock"></output></article></div></section>
+<section id="skills"><h2>Skills &amp; tools<span>.</span></h2><div class="groups"><article><h3>Languages & markup</h3><div><span>Python</span><span>TypeScript</span><span>JavaScript</span><span>Dart</span><span>SQL</span><span>HTML</span><span>CSS</span><span>Bash</span><span>Windows Batch</span><span>HCL</span><span>YAML</span><span>JSON</span><span>Markdown</span></div></article><article><h3>Frontend & mobile</h3><div><span>React</span><span>Next.js</span><span>Tailwind CSS</span><span>Framer Motion</span><span>Flutter</span><span>Three.js</span><span>Canvas API</span><span>responsive design</span></div></article><article><h3>Backend</h3><div><span>FastAPI</span><span>Node.js</span><span>Hono</span><span>Pydantic</span><span>SQLAlchemy</span><span>Alembic</span><span>Uvicorn</span><span>Gunicorn</span><span>REST APIs</span><span>JWT</span><span>WebAuthn</span></div></article><article><h3>Databases</h3><div><span>PostgreSQL</span><span>MySQL</span><span>MySQL Workbench</span><span>SQLite</span><span>Redis</span><span>pgvector</span><span>ChromaDB</span><span>database design and migrations</span></div></article><article><h3>AI & analysis</h3><div><span>Ollama</span><span>vLLM</span><span>MCP</span><span>OpenAI and Gemini SDKs</span><span>local inference</span><span>vector search</span><span>pandas</span><span>Jupyter</span></div></article><article><h3>Cloud & DevOps</h3><div><span>Docker</span><span>Docker Compose</span><span>Terraform</span><span>GitHub Actions</span><span>Codespaces</span><span>Vercel</span><span>Railway</span><span>Render</span><span>Neon</span><span>Upstash</span><span>Linux</span><span>systemd</span></div></article><article><h3>Testing</h3><div><span>pytest</span><span>pytest-asyncio</span><span>Playwright</span><span>axe-core</span><span>API and accessibility testing</span></div></article><article><h3>Tools</h3><div><span>Git</span><span>pnpm</span><span>uv</span><span>Make</span><span>GitHub</span><span>Jupyter</span></div></article><article><h3>Architecture</h3><div><span>Client–server</span><span>REST APIs</span><span>local-first systems</span><span>database design</span></div></article><article><h3>Methodologies</h3><div><span>Version control</span><span>continuous integration</span><span>automated testing</span><span>database migrations</span></div></article></div></section>
+<section id="education" class="split"><article><h2>Education</h2><h3>Diploma in Cloud Computing &amp; Big Data</h3><p>2024 – Present</p><h3>St. Peter’s Model School</h3><p>School education</p></article><article><h2>Spoken languages</h2><h3 id="spoken">English · Hindi · Telugu</h3></article></section>
 <section id="work"><div class="heading"><h2>Selected work</h2><a href="https://github.com/Akshith1560?tab=repositories">All repositories <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></div>
 <div class="cards">
 <a href="https://github.com/Akshith1560/aura-scholar"><div class="cover"><b><svg width="95" height="95" viewBox="-50 -50 100 100" stroke="currentColor" stroke-width="10"><path transform="rotate(0.0)" d="M0 -46V46"/><path transform="rotate(22.5)" d="M0 -46V46"/><path transform="rotate(45.0)" d="M0 -46V46"/><path transform="rotate(67.5)" d="M0 -46V46"/><path transform="rotate(90.0)" d="M0 -46V46"/><path transform="rotate(112.5)" d="M0 -46V46"/><path transform="rotate(135.0)" d="M0 -46V46"/><path transform="rotate(157.5)" d="M0 -46V46"/></svg></b></div><h3>Aura Scholar<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></h3><p>A study planner that divides exam prep time by subject using TG ECET marks.</p><code>Next.js · TypeScript · pgvector</code></a>
@@ -27,21 +44,10 @@
 <a href="https://github.com/Akshith1560/SmartCard-AI">SmartCard AI <em>Payment comparison platform</em> <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 <a href="https://github.com/Akshith1560/aetherquant-ai">AetherQuant AI <em>Financial modelling for learners</em> <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a>
 <a href="https://github.com/Akshith1560/LAN-based-student-information-system-project-overview">Student Information System <em>Local network web application</em> <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></div></section>
-<section id="skills"><h2>Skills & tools</h2>
-<dl>
-<dt>Languages & markup</dt><dd>Python, TypeScript, JavaScript, Dart, SQL, HTML, CSS, Bash, Windows Batch, HCL, YAML, JSON, Markdown</dd>
-<dt>Web & mobile</dt><dd>React, Next.js, Tailwind CSS, Framer Motion, Flutter, Three.js, Canvas API, responsive design</dd>
-<dt>Backend</dt><dd>FastAPI, Node.js, Hono, Pydantic, SQLAlchemy, Alembic, Uvicorn, Gunicorn, REST APIs, JWT, WebAuthn</dd>
-<dt>Data</dt><dd>PostgreSQL, MySQL, MySQL Workbench, SQLite, Redis, pgvector, ChromaDB, database design and migrations</dd>
-<dt>AI & analysis</dt><dd>Ollama, vLLM, MCP, OpenAI and Gemini SDKs, local inference, vector search, pandas, Jupyter</dd>
-<dt>Cloud & tooling</dt><dd>Docker, Docker Compose, Terraform, Git, GitHub Actions, Codespaces, Vercel, Railway, Render, Neon, Upstash, Linux, systemd, pnpm, uv, Make</dd>
-<dt>Testing</dt><dd>pytest, pytest-asyncio, Playwright, axe-core, API and accessibility testing</dd></dl></section>
-<section id="about"><h2>My journey</h2>
-<p>Three questions connect my work across networks, local AI, and cloud systems.</p>
-<ol>
-<li><small>01 / Networks</small><h3>How can a school share records locally?</h3><p>My student information system uses a client and server on the same network, so a school can keep its records on site.</p></li>
-<li><small>02 / Local AI</small><h3>What works without an internet connection?</h3><p>For my offline assistant, I paired a React interface with local models running through Ollama or vLLM.</p></li>
-<li><small>03 / Cloud services</small><h3>How can different AI clients share tools?</h3><p>I’m building AetherMCP Cloud around the Model Context Protocol so remote clients can connect to one server.</p></li>
-</ol></section>
-<footer id="contact"><h2>Get in touch<span>.</span></h2><a href="https://github.com/Akshith1560">Find me on GitHub <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a><a href="#top">Back to top <svg style="transform:rotate(-45deg)" aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></a></footer>
-</main></body></html>
+
+<footer id="contact"><small>Open for opportunities</small><h2>Get in touch<span>.</span></h2><p>Have an internship, a project idea, or a question about my work?</p>
+<div class="actions"><a href="https://github.com/Akshith1560">GitHub ↗</a><a href="mailto:AkshithIndla1560@gmail.com">Email ↗</a><a href="https://www.instagram.com/astrophile_lucky/">Instagram ↗</a><a href="https://wa.me/919490512797">WhatsApp ↗</a><button id="copy">Copy email</button></div>
+<button id="outro">Play outro →</button> <a href="#top">Back to top ↑</a></footer>
+</main>
+<div id="cinema" hidden><div id="rays"></div><strong>AI</strong><button id="skip">Skip</button></div>
+<div id="pointer" hidden aria-hidden="true"><svg viewBox="0 0 30 34" width="29"><path d="M2 2L28 21L15 22L8 32Z" fill="#643ff2" stroke="white" stroke-width="2"/></svg><b>Akshith</b></div></body></html>

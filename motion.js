@@ -7,6 +7,7 @@ function update(){
  const timeline=$('ol').getBoundingClientRect()
  $('ol').style.setProperty('--fill',Math.max(0,Math.min(1,(innerHeight*.75-timeline.top)/timeline.height)))
  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
+ $('#menu span').textContent=scrollY+innerHeight>=document.documentElement.scrollHeight-2?'Contact':current?.textContent||'Home'
  links.forEach(a=>a===current?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))
 }
 addEventListener('scroll',update,{passive:true})
@@ -19,20 +20,14 @@ if(!reduced.matches){
    observer.unobserve(e.target)
   }
  })
- document.querySelectorAll('.cards a,.list a,li,dl,#about h2,#skills h2,footer').forEach(el=>{
+ document.querySelectorAll('.cards a,.list a,li,article,h2,footer').forEach(el=>{
   el.classList.add('reveal')
   observer.observe(el)
  })
- let n=0
- const greeting=$('#greeting'),message=greeting.textContent
- const typing=setInterval(()=>{
-  greeting.textContent=message.slice(0,n)+message.slice(n).replace(/./g,()=>String.fromCharCode(65+Math.random()*26))
-  if(n++>=message.length)clearInterval(typing)
- },72)
 }
 const track=$('#track'),ctx=track.getContext('2d')
 let tilt=0,aim=0,position=reduced.matches?0:-1,target=0,frame=0,last=0
-const stops=[['Projects','work'],['Skills','skills'],['Journey','about'],['Contact','contact']]
+const stops=[['Projects','work'],['Skills','skills'],['Journey','journey'],['Contact','contact']]
 const tau=Math.PI*2
 // Orthographic projection of the miniature circuit. Heights are in world units.
 function point(x,y,z=0){
@@ -182,7 +177,7 @@ $('#switch').onclick=e=>{
  const play=$('#play'),art=$('#sculpture')
  play.hidden=!play.hidden
  art.hidden=!play.hidden
- e.currentTarget.textContent=play.hidden?'Drive the circuit':'Explore 3D knot'
+ e.currentTarget.textContent=play.hidden?'Drive the circuit':'3D knot'
 }
 addEventListener('pointermove',e=>{
  if(reduced.matches||e.pointerType==='touch')return
@@ -204,3 +199,115 @@ track.onpointerup=e=>{
  if(Math.abs(e.clientX-startX)>24)drive(e.clientX>startX?1:-1)
 }
 if(!reduced.matches)requestDraw()
+
+function toggleMenu(open){
+ $('#menu').setAttribute('aria-expanded',String(open))
+ $('#links').hidden=!open
+}
+$('#menu').onclick=()=>toggleMenu($('#links').hidden)
+document.addEventListener('click',e=>{if(!e.target.closest('#menu'))toggleMenu(false)})
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(!$('#links').hidden)$('#menu').focus()
+  toggleMenu(false)
+  stopFilm()
+ }
+})
+$('.island').onfocusout=e=>{if(e.relatedTarget&&!$('.island').contains(e.relatedTarget))toggleMenu(false)}
+const zones=[
+ ['London','Europe/London',-.13,51.5],
+ ['New York','America/New_York',-74,40.7],
+ ['Hyderabad','Asia/Kolkata',78.48,17.39],
+ ['Tokyo','Asia/Tokyo',139.7,35.7]
+]
+let zone=2
+function setZone(i){
+ zone=i
+ $('.local').hidden=$('.areas').hidden=i!==2
+ $('.atlas').hidden=i===2
+ const [name,timeZone,x,y]=zones[i]
+ $('#place').textContent=name
+ $('#clock').textContent=new Date().toLocaleString('en-US',{timeZone,weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
+ $('.pin').style.left=(x+180)/3.6+'%'
+ $('.pin').style.top=(90-y)/1.8+'%'
+ Array.from($('#zones').children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
+}
+$('.atlas').insertAdjacentHTML('beforeend','<div class="pin"></div>')
+zones.forEach(([name],i)=>{
+ const button=document.createElement('button')
+ button.textContent=name
+ button.onclick=()=>setZone(i)
+ $('#zones').append(button)
+})
+setZone(zone)
+setInterval(()=>setZone(zone),30000)
+$('#copy').onclick=async e=>{
+ const button=e.currentTarget
+ try{
+  await navigator.clipboard.writeText('AkshithIndla1560@gmail.com')
+  button.textContent='Copied!'
+  setTimeout(()=>button.textContent='Copy email',2000)
+ }catch{button.textContent='AkshithIndla1560@gmail.com'}
+}
+
+// One cancellable sequence for the opening, replay and closing credits.
+const film=$('#cinema'),cursor=$('#pointer')
+let animations=[],session=0
+function stopFilm(){
+ session++
+ for(const a of animations)a.cancel()
+ animations=[]
+ film.hidden=cursor.hidden=true
+}
+function animatePart(el,frames,duration,delay=0){
+ const animation=el.animate(frames,{duration,delay,fill:'both',easing:'cubic-bezier(.22,.72,.25,1)'})
+ animations.push(animation)
+ return animation
+}
+async function playFilm(outro=false){
+ stopFilm()
+ if(reduced.matches||!film.animate)return
+ const run=session
+ const parts=['.open','#greeting','h1','.degree','.actions','figure'].map($)
+ film.hidden=false
+ $('#cinema strong').textContent=outro?'Thank you':'AI'
+ $('#cinema strong').style.fontSize=outro?'10vw':''
+ animatePart($('#rays'),[{transform:'scaleX(.005)',opacity:0},{transform:'scaleX(.12)',opacity:1,offset:.5},{transform:'scaleX(1.4)',opacity:.6}],1150)
+ animatePart($('#cinema strong'),[{opacity:0,transform:'scale(.4)'},{opacity:1,transform:'scale(1)',offset:.48},{opacity:1,transform:'scale(1.06)',offset:.8},{opacity:0,transform:'scale(1.4)'}],outro?2200:1150)
+ try{
+  const curtain=animatePart(film,[{opacity:1},{opacity:0}],240,outro?2060:940)
+  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],1200)
+  await curtain.finished
+  if(run!==session)return
+  if(!outro){
+   cursor.hidden=false
+   const path=parts.map((el,index)=>{
+    const r=el.getBoundingClientRect()
+    const x=Math.max(8,Math.min(innerWidth-112,r.left+Math.min(r.width*.72,250)))
+    const y=Math.min(innerHeight-65,r.top+r.height*.55)
+    animatePart(el,[{clipPath:'inset(0 100% 0 0)',opacity:.1,translate:'0 10px'},{clipPath:'inset(0)',opacity:1,translate:'0 0'}],350,index*182)
+    return {transform:'translate('+x+'px,'+y+'px)'}
+   })
+   film.hidden=true
+   await animatePart(cursor,[...path,{...path.at(-1),opacity:0}],1300).finished
+  }
+ }catch{}finally{if(run===session)stopFilm()}
+}
+$('#skip').onclick=stopFilm
+$('#replay').onclick=()=>{
+ window.scrollTo({top:0,behavior:'instant'})
+ playFilm()
+}
+$('#outro').onclick=()=>playFilm(true)
+for(const event of ['wheel','touchstart','keydown','pointerdown']){
+ addEventListener(event,e=>{
+  if(!e.target.closest?.('#skip')&&animations.length)stopFilm()
+ },{passive:true})
+}
+function motionPreference(){
+ $('#outro').hidden=$('#replay').hidden=reduced.matches
+ if(reduced.matches)stopFilm()
+}
+motionPreference()
+reduced.addEventListener('change',motionPreference)
+if(!location.hash&&scrollY===0)playFilm()
