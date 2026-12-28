@@ -194,7 +194,7 @@ body:has(dialog[open]){overflow:hidden}
 ol:before{transition:transform .6s ease}
 .off-screen *{animation-play-state:paused!important}
 @media(max-width:900px),(pointer:coarse){
- #crew span:nth-child(n+11),.light{display:none}
+ .light{display:none}
  #skills .groups article,body :is(.map,.cards a,.list a,.tiles article,#education article,footer){backdrop-filter:none!important}
  .local{contain:paint}
  .cover b{animation-duration:6s}
@@ -202,3 +202,7 @@ ol:before{transition:transform .6s ease}
  .stickers b{animation:none}
 }
 @media(prefers-reduced-motion:reduce),print{#crew,.outline-build{display:none}}
+
+@media screen and (prefers-reduced-motion:no-preference){
+ .prebuild main,.await-build:not(:focus-within){opacity:0!important;transition:none!important;pointer-events:none}
+}

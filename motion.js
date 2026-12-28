@@ -438,6 +438,7 @@ function stopFilm(){
  for(const a of animations)a.cancel()
  animations=[]
  film.hidden=cursor.hidden=true
+ document.dispatchEvent(new Event("filmend"))
 }
 function animatePart(el,frames,duration,delay=0){
  const animation=el.animate(frames,{duration,delay,fill:'both',easing:'cubic-bezier(.22,.72,.25,1)'})
@@ -489,8 +490,8 @@ function drawArrow(x,y,color,size,angle,ink=cursor.getContext("2d")){
 }
 function buildHero(parts){
  const boxes=parts.map(el=>el.getBoundingClientRect())
- const delays=[410,560,715,985,1330,640]
- const durations=[360,430,660,650,440,1090]
+ const delays=[520,720,950,1320,1940,840]
+ const durations=[610,690,940,940,720,1540]
  parts.forEach((el,i)=>{
   const typing=i===1||i===2
   const anim=animatePart(el,[
@@ -499,11 +500,11 @@ function buildHero(parts){
   ],durations[i],delays[i])
   if(typing)anim.effect.updateTiming({easing:'steps('+el.textContent.trim().length+',end)'})
  })
- animatePart($('h1 span'),[{color:'#ff7046'},{color:'#16ae9e'},{color:getComputedStyle($('h1 span')).color}],500,1270)
- return drawSequence(2150,t=>{
+ animatePart($('h1 span'),[{color:'#ff7046'},{color:'#16ae9e'},{color:getComputedStyle($('h1 span')).color}],720,1780)
+ return drawSequence(2960,t=>{
   boxes.forEach(({left:x,top:y,width:w,height:h},i)=>{
    const p=clamp01((t-delays[i])/durations[i])
-   const trace=clamp01((t-i*49)/450)
+   const trace=clamp01((t-i*74)/650)
    const color=palette[i]
    ink.save()
    ink.globalAlpha=clamp01((1-p)*2)
@@ -659,7 +660,7 @@ function installSwarm(){
  const workers=Array.from({length:18},(_,i)=>{
   const icon=document.createElement('span')
   icon.style.color=palette[i%palette.length]
-  icon.style.transform='translateY('+((i-(compact.matches?4.5:8.5))*6)+'px) scale(.33)'
+  icon.style.transform='translateY('+((i-8.5)*6)+'px) scale(.33)'
   dock.append(icon)
   return icon
  })
@@ -674,16 +675,24 @@ function installSwarm(){
  }
  function assemble(){
   raf=0
+  if(!film.hidden||!cursor.hidden)return
   const batch=[...pending]
   pending.clear()
-  if(reduced.matches||!film.hidden||!cursor.hidden||!batch.length)return
+  if(!batch.length)return
+  if(reduced.matches){
+   batch.forEach(el=>el.classList.remove('await-build'))
+   return
+  }
   // Read geometry once per batch, before making any visual changes.
   const targets=batch.map(el=>({el,box:el.getBoundingClientRect()}))
     .filter(({box})=>box.bottom>0&&box.top<innerHeight)
+  for(const el of batch){
+   if(!targets.some(t=>t.el===el))watch.observe(el)
+  }
   if(!targets.length)return
   const small=compact.matches
-  const workersNow=workers.slice(0,small?10:18)
-  const speed=small?860:1020
+  const workersNow=workers
+  const speed=2100
   const startX=innerWidth-10,startY=innerHeight*.5
   const jobs=[]
   targets.forEach(({el,box},i)=>{
@@ -693,17 +702,21 @@ function installSwarm(){
    const lines=content.map(node=>({node,r:node.getBoundingClientRect()})).filter(({r})=>r.width)
    jobs.push({el,box,delay,lines,i})
   })
+  const origins=workersNow.map(icon=>getComputedStyle(icon).transform)
   for(const {el,box,delay,lines,i} of jobs){
+   el.classList.remove('await-build')
+   // Keep the painted surface behind the first wireframe stroke.
+   if(lines[0]?.node!==el){
+    motion(el,[{opacity:0},{opacity:1}],speed*.25,delay+speed*.28)
+   }
    if(el.matches('.map')){
-    motion(el,[{transform:'perspective(1400px) rotateY(78deg)'},{transform:'perspective(1400px) rotateY(0)'}],speed,delay)
-   }else if(lines[0]?.node!==el){
-    motion(el,[{opacity:.12,translate:'0 12px'},{opacity:1,translate:'0 0'}],speed*.55,delay)
+    motion(el,[{transform:'perspective(1400px) rotateY(78deg)'},{transform:'perspective(1400px) rotateY(0)'}],speed*.65,delay+speed*.25)
    }
    lines.forEach(({node},k)=>{
     const chip=node.matches('span,button,.actions a')
-    const time=delay+speed*(.17+.39*k/Math.max(1,lines.length-1))
-    if(chip)motion(node,[{opacity:0,transform:'translateY(9px) scale(.74)'},{opacity:1,transform:'none'}],speed*.22,time)
-    else motion(node,[{clipPath:'inset(-8px 100% -8px 0)'},{clipPath:'inset(-8px -6px -8px 0)'}],speed*.35,time,node.matches('h2,h3')?'steps(22,end)':'ease-out')
+    const time=delay+speed*(.29+.24*k/Math.max(1,lines.length-1))
+    if(chip)motion(node,[{opacity:0,transform:'translateY(9px) scale(.74)'},{opacity:1,transform:'none'}],speed*.23,time)
+    else motion(node,[{clipPath:'inset(-8px 100% -8px 0)'},{clipPath:'inset(-8px -6px -8px 0)'}],speed*.34,time,node.matches('h2,h3')?'steps(22,end)':'linear')
    })
    if(!el.matches('h2,.list a,#explore,.map')){
     const wire=document.createElement('div')
@@ -711,11 +724,10 @@ function installSwarm(){
     wire.setAttribute('aria-hidden','true')
     Object.assign(wire.style,{left:box.left+scrollX+'px',top:box.top+scrollY+'px',width:box.width+'px',height:box.height+'px',color:palette[i%6]})
     document.body.append(wire)
-    const a=motion(wire,[{clipPath:'inset(0 100% 100% 0)',opacity:1},{clipPath:'inset(0)',opacity:1,offset:.48},{clipPath:'inset(0)',opacity:0}],speed,delay)
+    const a=motion(wire,[{clipPath:'inset(0 100% 100% 0)',opacity:0},{clipPath:'inset(0)',opacity:1,offset:.48},{clipPath:'inset(0)',opacity:0}],speed*.72,delay+speed*.20)
     a.finished.then(()=>wire.remove(),()=>wire.remove())
    }
   }
-  const origins=workersNow.map(icon=>getComputedStyle(icon).transform)
   originY=scrollY
   followUntil=performance.now()+speed+440
   dock.style.setProperty('--follow','0px')
@@ -723,7 +735,9 @@ function installSwarm(){
    const {box:b,delay,lines}=jobs[i%jobs.length]
    const lane=Math.floor(i/jobs.length)
    const count=Math.ceil(workersNow.length/jobs.length)
-   const r=lines[lane%lines.length]?.r||b
+   const row=lane%Math.max(1,lines.length)
+   const arrive=.29+.24*row/Math.max(1,lines.length-1)
+   const r=lines[row]?.r||b
    const y=lane<lines.length?r.top+r.height*.55:b.top+b.height*(lane+.5)/count
    const left=lane<lines.length?r.left:b.left
    const right=lane<lines.length?r.right:b.right
@@ -735,11 +749,11 @@ function installSwarm(){
    motion(icon,[
     {transform:from,translate:'0 0',opacity:.55},
     {transform:point((startX+left)/2,y+Math.sin(angle)*68,base,angle*3),opacity:1,offset:.16},
-    {transform:point(left,y,base,-15),translate:'0 var(--follow)',opacity:1,offset:.29},
-    {transform:point(right,y,base,22),translate:'0 var(--follow)',opacity:1,offset:.66},
-    {transform:point(right+Math.sin(angle)*42,y-38,base*.8,60),opacity:.8,offset:.78},
+    {transform:point(left,y,base,-15),translate:'0 var(--follow)',opacity:1,offset:arrive},
+    {transform:point(right,y,base,22),translate:'0 var(--follow)',opacity:1,offset:arrive+.34},
+    {transform:point(right+Math.sin(angle)*42,y-38,base*.8,60),opacity:.8,offset:arrive+.39},
     {transform:'translateY('+((i-(workersNow.length-1)/2)*6)+'px) scale(.33)',translate:'0 0',opacity:.55}
-   ],speed,delay+lane*16,'ease-in-out')
+   ],speed,delay,'linear')
   })
  }
  const watch=new IntersectionObserver(entries=>{
@@ -750,12 +764,21 @@ function installSwarm(){
    pending.add(target)
   }
   if(pending.size&&!raf)raf=requestAnimationFrame(assemble)
- },{rootMargin:'0px 0px -'+Math.min(95,Math.round(innerHeight*.12))+'px 0px'})
- document.querySelectorAll('section>h2,.heading h2,.tiles article,ol li,.map,.groups article,#education article,#explore,.cards a,.list a,footer').forEach(el=>watch.observe(el))
+ })
+ document.addEventListener('filmend',()=>{if(pending.size&&!raf)raf=requestAnimationFrame(assemble)})
+ document.querySelectorAll('section>h2,.heading h2,.tiles article,ol li,.map,.groups article,#education article,#explore,.cards a,.list a,footer').forEach(el=>{
+  if(!reduced.matches)el.classList.add('await-build')
+  watch.observe(el)
+ })
+ document.documentElement.classList.remove('prebuild')
  const pause=new IntersectionObserver(entries=>{
   for(const entry of entries)entry.target.classList.toggle('off-screen',!entry.isIntersecting)
  })
  document.querySelectorAll('.intro,.band,.cards,footer').forEach(el=>pause.observe(el))
- reduced.addEventListener('change',()=>{if(reduced.matches)for(const a of running)a.cancel()})
+ reduced.addEventListener('change',()=>{
+  if(!reduced.matches)return
+  for(const a of running)a.cancel()
+  document.querySelectorAll('.await-build').forEach(el=>el.classList.remove('await-build'))
+ })
 }
 installSwarm()
