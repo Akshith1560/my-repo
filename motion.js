@@ -243,17 +243,18 @@ document.addEventListener('keydown',e=>{
 $('.island').onfocusout=e=>{if(e.relatedTarget&&!$('.island').contains(e.relatedTarget))toggleMenu(false)}
 const locations=[
  ['My location','Hyderabad','Tarnaka · Nacharam · Secunderabad','Hyderabad, Telangana, India',11],
- ['School','St. Peter’s Model School','Hyderabad',"St. Peter's Model School, Hyderabad, Telangana",16]
+ ['College','College campus','East Marredpally · Secunderabad','CGW5+4CG, East Marredpally, Secunderabad, Telangana 500026',17,'https://maps.google.com/maps?ftid=0x3bcb9a3a0ef8514b:0x863efe951f7eaa7a'],
+ ['School','St. Peter’s Model School','Raghavendra Nagar · Nacharam',"St. Peter's Model School, 4-7-19/63-67, Raghavendra Nagar, Nacharam, Uppal, Hyderabad, Telangana 500076",17]
 ]
 function showLocation(index){
- const [,name,caption,query,zoom]=locations[index]
+ const [,name,caption,query,zoom,placeLink]=locations[index]
  const frame=$('.local iframe')
  const encoded=encodeURIComponent(query)
  $('#place').textContent=name
  frame.title=name+' map'
  frame.src='https://maps.google.com/maps?q='+encoded+'&z='+zoom+'&output=embed'
  $('.areas').textContent=caption+' ↗'
- $('.areas').href='https://www.google.com/maps/search/?api=1&query='+encoded
+ $('.areas').href=placeLink||'https://www.google.com/maps/search/?api=1&query='+encoded
  Array.from($('#zones').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
 }
 locations.forEach(([label],i)=>{
