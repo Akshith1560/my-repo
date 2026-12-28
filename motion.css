@@ -55,9 +55,7 @@ section,footer{margin-bottom:clamp(32px,3.6vw,68px)}
 [data-theme=dark] :is(.bio .actions a:first-child,#zones [aria-pressed=true]){background:#beaeff;color:#151426}
 [data-theme=dark] footer{border-color:#ffffff24;box-shadow:none}
 #cinema{background:black}
-#mark{height:min(33vh,44vw);overflow:visible}
-#mark path{stroke-width:24;stroke-dasharray:160;fill:none}
-#cinema video{opacity:0;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;z-index:1}
+#cinema video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1}
 #cinema strong{font-size:10vw;letter-spacing:-.06em}
 @media(prefers-reduced-motion:no-preference){
  .scene{opacity:calc(.13 + .87 * var(--p,1));transition-property:transform,color,background}

@@ -276,9 +276,39 @@ $('#copy').onclick=async e=>{
 // One cancellable sequence for the opening, replay and closing credits.
 const film=$('#cinema'),cursor=$('#pointer')
 const lights=$('#cinema video')
-let animations=[],session=0
+let animations=[],session=0,cancelVideo
+function showIntro(){
+ const width=innerWidth*devicePixelRatio
+ const quality=navigator.connection?.saveData?'hd':width>3840?'8k':width>1920?'4k':'hd'
+ return new Promise(resolve=>{
+  let timer
+  function finish(){
+   clearTimeout(timer)
+   lights.onended=lights.onerror=lights.onplaying=null
+   cancelVideo=null
+   resolve()
+  }
+  cancelVideo=finish
+  function start(size){
+   clearTimeout(timer)
+   const fallback=()=>{if(lights.onerror===fallback)size==='hd'?finish():start('hd')}
+   lights.onerror=fallback
+   lights.onended=finish
+   lights.onplaying=()=>{
+    clearTimeout(timer)
+    timer=setTimeout(finish,6500)
+    lights.onplaying=null
+   }
+   timer=setTimeout(fallback,3000)
+   lights.src='intro-'+size+'.mp4'
+   lights.play().catch(fallback)
+  }
+  start(quality)
+ })
+}
 function stopFilm(){
  session++
+ cancelVideo?.()
  lights.pause()
  for(const a of animations)a.cancel()
  animations=[]
@@ -295,24 +325,18 @@ async function playFilm(outro=false){
  const run=session
  const parts=['.open','#greeting','h1','.degree','.actions','figure'].map($)
  film.hidden=false
- const mark=$('#mark')
- mark.style.display=outro?'none':'block'
  $('#cinema strong').style.display=outro?'block':'none'
  lights.style.display=outro?'none':'block'
  try{
   if(outro){
    animatePart($('#cinema strong'),[{opacity:0,scale:'.6'},{opacity:1,scale:'1',offset:.4},{opacity:0,scale:'1.15'}],2100)
   }else{
-   lights.currentTime=0
-   const paths=mark.querySelectorAll('path')
-   paths.forEach((path,i)=>animatePart(path,[{strokeDashoffset:160},{strokeDashoffset:0}],410,i*275))
-   await animatePart(mark,[{scale:'1'},{scale:'1.12',offset:.72},{scale:'14',translate:'-7% 0'}],1640).finished
+   await showIntro()
    if(run!==session)return
-   lights.play().catch(()=>{})
-   animatePart(lights,[{opacity:0},{opacity:1}],140)
+   lights.pause()
   }
-  const curtain=animatePart(film,[{opacity:1},{opacity:0}],260,outro?1870:1370)
-  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],1700)
+  const curtain=animatePart(film,[{opacity:1},{opacity:0}],260,outro?1870:0)
+  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],300)
   await curtain.finished
   if(run!==session)return
   if(!outro){
@@ -337,7 +361,7 @@ $('#replay').onclick=()=>{
 $('#outro').onclick=()=>playFilm(true)
 for(const event of ['wheel','touchstart','keydown','pointerdown']){
  addEventListener(event,e=>{
-  if(!e.target.closest?.('#skip')&&animations.length)stopFilm()
+  if(!e.target.closest?.('#skip')&&(!film.hidden||animations.length))stopFilm()
  },{passive:true})
 }
 function motionPreference(){
