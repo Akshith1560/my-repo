@@ -476,7 +476,7 @@ function drawSequence(duration,paint){
  })
 }
 const arrow=new Path2D('M0 0L16 12L8 13L4 19Z')
-function drawArrow(x,y,color,size,angle){
+function drawArrow(x,y,color,size,angle,ink=cursor.getContext("2d")){
  ink.save()
  ink.translate(x,y)
  ink.rotate(angle)
@@ -616,6 +616,7 @@ function selectProject(index){
  slide.replaceChildren(visual,heading,project.querySelector('p,em').cloneNode(true))
  const stack=project.querySelector('code')
  if(stack)slide.append(stack.cloneNode(true))
+ slide.querySelectorAll('[style]').forEach(node=>node.style.removeProperty('clip-path'))
  $('#repository').href=project.href
  $('#count').textContent='Project '+(projectIndex+1)+' / '+projects.length
  if(!reduced.matches)slide.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
@@ -645,3 +646,128 @@ gallery.onclick=e=>{
  const r=gallery.getBoundingClientRect()
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gallery.close()
 }
+
+// Scroll builders share the opening's pointers but never own the page's input.
+function installScrollBuild(){
+ const sheet=document.createElement('canvas')
+ sheet.id='build-layer'
+ sheet.setAttribute('aria-hidden','true')
+ document.body.append(sheet)
+ const pen=sheet.getContext('2d')
+ const targets='section>h2,.heading h2,.tiles article,ol li,.map,.groups article,#education article,#explore,.cards a,.list a,footer'
+ const jobs=Array.from(document.querySelectorAll(targets),(el,i)=>{
+  const single=el.matches('h2,.list a,#explore')
+  const delay=el.matches('.groups article,.tiles article,.cards a')?i%3*16:0
+  const nodes=single?[el]:[...el.querySelectorAll(':scope > h2,:scope > h3,:scope > p,:scope > small,:scope > code,:scope > .cover,:scope > .actions > *,:scope > button,:scope > a,:scope > div > span:not(#orbit span),:scope > #zones button')]
+  const items=nodes.map(node=>{
+   const chip=node.matches('span,button,.actions a')
+   if(chip)node.classList.add('placed')
+   return {node,chip,previous:null}
+  })
+  return {el,items,single,delay,index:i,color:palette[(i*5)%6],p:0}
+ })
+ let raf=0,lastScroll=0,lastTime=0,previousY=scrollY,down=true
+ function schedule(){
+  if(!raf)raf=requestAnimationFrame(render)
+ }
+ function scrollBuild(){
+  if(scrollY!==previousY)down=scrollY>previousY
+  previousY=scrollY
+  lastScroll=performance.now()
+  schedule()
+ }
+ function size(){
+  const dpr=Math.min(devicePixelRatio,2)
+  sheet.width=innerWidth*dpr
+  sheet.height=innerHeight*dpr
+  pen.setTransform(dpr,0,0,dpr,0,0)
+  schedule()
+ }
+ function reveal(item,p){
+  const {node,chip}=item
+  const v=Math.round(p*100)
+  if(item.previous===v)return
+  item.previous=v
+  if(v===100){
+   node.style.removeProperty('clip-path')
+   node.style.removeProperty('--place')
+  }else if(chip)node.style.setProperty('--place',p)
+  else node.style.clipPath='inset(-12px '+(100-v)+'% -12px 0)'
+ }
+ function render(now){
+  raf=0
+  pen.clearRect(0,0,innerWidth,innerHeight)
+  const dt=Math.min(60,now-lastTime)
+  lastTime=now
+  const settle=clamp01((now-lastScroll-160)/450)
+  const end=scrollY+innerHeight>=document.documentElement.scrollHeight-2
+  const off=reduced.matches||!cursor.hidden||!film.hidden
+  const visible=jobs.map(job=>({job,r:job.el.getBoundingClientRect()}))
+  for(const {job,r} of visible){
+   const {el,items,color,single}=job
+   if(!r.width||r.bottom<0||r.top>=innerHeight){
+    job.p=r.top>=innerHeight?0:1
+    if(off)items.forEach(item=>reveal(item,1))
+    continue
+   }
+   const full=off||el.matches(':focus-within')
+   const depth=innerHeight-r.top
+   const distance=Math.min(innerHeight*.45,Math.max(155,r.height*.88))
+   const raw=clamp01((depth-6-job.delay)/distance)
+   const goal=full||end?1:Math.max(down?job.p:0,raw+(1-raw)*settle)
+   if(full||r.top<innerHeight*.35)job.p=1
+   else job.p+=Math.sign(goal-job.p)*Math.min(Math.abs(goal-job.p),dt/430)
+   const p=job.p
+   if(p!==goal||(!full&&p<1))schedule()
+   if(p===1){
+    items.forEach(item=>reveal(item,1))
+    continue
+   }
+   const boxes=items.map(({node})=>node.getBoundingClientRect())
+   pen.save()
+   pen.globalAlpha=clamp01((1-p)*6)
+   pen.strokeStyle=color
+   pen.lineWidth=1.4
+   const {left:x,top:y,width:w,height:h}=r
+   const line=clamp01(p*2.55)
+   if(!single){
+    // Opposite corners draw the perimeter in tandem.
+    for(const sign of [1,-1]){
+     const sx=sign===1?x:x+w,sy=sign===1?y:y+h
+     const edge=line*(w+h)
+     const px=sx+sign*Math.min(w,edge),py=sy+sign*Math.max(0,edge-w)
+     pen.beginPath()
+     pen.moveTo(sx,sy)
+     pen.lineTo(px,sy)
+     pen.lineTo(px,py)
+     pen.stroke()
+     pen.fillStyle=color
+     pen.fillRect(sx-3,sy-3,6,6)
+     if(line<1)drawArrow(px,py,color,.92,sign===1?0:Math.PI,pen)
+    }
+   }
+   items.forEach((item,i)=>{
+    const b=boxes[i]
+    const start=single?0:.16+.51*i/Math.max(1,items.length-1)
+    const duration=single ? .91 : item.chip ? .16 : .30
+    const t=clamp01((p-start)/duration)
+    reveal(item,t)
+    if(t<=0||t>=1||!b.width||b.top>innerHeight)return
+    const shade=palette[(i+job.index)%palette.length]
+    const px=b.left+b.width*t,py=b.top+b.height*.55
+    pen.fillStyle=pen.strokeStyle=shade
+    pen.strokeRect(b.left,b.top,b.width,b.height)
+    if(!item.chip)pen.fillRect(px,b.top,1.5,b.height)
+    drawArrow(px,py,shade,innerWidth<600 ? .8 : 1.05,-.16,pen)
+   })
+   pen.restore()
+  }
+ }
+ addEventListener('scroll',scrollBuild,{passive:true})
+ addEventListener('resize',size)
+ addEventListener('focusin',schedule)
+ reduced.addEventListener('change',schedule)
+ new ResizeObserver(size).observe($('main'))
+ size()
+}
+installScrollBuild()
