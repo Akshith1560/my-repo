@@ -687,22 +687,47 @@ function installSwarm(){
  dock.id='crew'
  dock.setAttribute('aria-hidden','true')
  document.body.append(dock)
- let originY=0,followUntil=0
+ let originY=0,followUntil=0,parkTimer,away=false
+ const home=i=>"translateY("+((i-8.5)*6)+"px) scale(.42)"
  addEventListener('scroll',()=>{
   if(performance.now()<followUntil)dock.style.setProperty('--follow',Math.round(originY-scrollY)+'px')
  },{passive:true})
  const workers=Array.from({length:18},(_,i)=>{
   const icon=document.createElement('span')
   icon.style.color=palette[i%palette.length]
-  icon.style.transform='translateY('+((i-8.5)*6)+'px) scale(.42)'
+  icon.style.transform=home(i)
   dock.append(icon)
   return icon
  })
  const blocks=[...document.querySelectorAll('section>h2,.heading h2,.tiles article,ol li,.map,.groups article,#education article,#explore,.cards a,.list a,footer')]
  const running=new Set()
  let raf=0,next=0,through=-1,busy=false
+ // Sample both offsets before resetting scroll compensation. This also lets
+ // a new job take over smoothly if the crew has already started heading home.
+ function positionsNow(){
+  return workers.map(icon=>{
+   const style=getComputedStyle(icon)
+   return {transform:style.transform,translate:style.translate,opacity:style.opacity}
+  })
+ }
+ function park(){
+  if(busy||next<=through||!away)return
+  away=false
+  const starts=positionsNow()
+  workers.forEach((icon,i)=>{
+   const end={transform:home(i),translate:'0 0',opacity:'.8'}
+   Object.assign(icon.style,end)
+   if(!reduced.matches)icon.animate([starts[i],end],{
+    duration:620,delay:i*9,easing:sweepEase,fill:'backwards'
+   })
+  })
+ }
  function schedule(){
-  if(!busy&&!raf&&next<=through&&film.hidden&&cursor.hidden)raf=requestAnimationFrame(assemble)
+  clearTimeout(parkTimer)
+  if(busy||raf)return
+  if(next<=through){
+   if(film.hidden&&cursor.hidden)raf=requestAnimationFrame(assemble)
+  }else if(away)parkTimer=setTimeout(park,1100)
  }
  function motion(node,frames,duration,delay=0,easing='cubic-bezier(.2,.7,.22,1)'){
   const a=node.animate(frames,{duration,delay,easing,fill:'backwards'})
@@ -742,6 +767,7 @@ function installSwarm(){
  function buildRow(targets,visible){
   const small=compact.matches
   const workersNow=workers
+  const starts=visible?positionsNow():null
   const speed=visible?1750:32
   const startX=innerWidth-10,startY=innerHeight*.5
   const jobs=[]
@@ -778,6 +804,7 @@ function installSwarm(){
    }
   }
   if(!visible)return
+  away=true
   originY=scrollY
   followUntil=performance.now()+speed+440
   dock.style.setProperty('--follow','0px')
@@ -793,17 +820,25 @@ function installSwarm(){
    const right=lane<lines.length?r.right:b.right
    const angle=i*2.4
    const point=(x,y,scale,turn)=>'translate('+Math.round(Math.min(innerWidth-18,Math.max(8,x))-startX)+'px,'+Math.round(Math.min(innerHeight-24,Math.max(12,y))-startY)+'px) rotate('+turn+'deg) scale('+scale+')'
-   const from=icon.style.transform
+   const from=starts[i]
+   const matrix=new DOMMatrixReadOnly(from.transform)
+   const offset=parseFloat(from.translate.split(' ')[1])||0
+   const midX=(startX+matrix.e+left)/2
+   const midY=(startY+matrix.f+offset+y)/2
+   for(const a of icon.getAnimations())a.cancel()
    const anchor=Math.min(innerHeight-24,Math.max(12,y))
    const follow='0 clamp('+Math.round(12-anchor)+'px,var(--follow),'+Math.round(innerHeight-24-anchor)+'px)'
    const base=small ? .67 : .86
+   // Keep the last stroke as the origin for the next block.
+   const end={transform:point(right,y,base,22),translate:follow,opacity:'1'}
+   Object.assign(icon.style,end)
+   const finish=arrive+.34
    motion(icon,[
-    {transform:from,translate:'0 0',opacity:.8,easing:'ease-in'},
-    {transform:point((startX+left)/2,y+Math.sin(angle)*68,base,angle*3),opacity:1,offset:arrive*.5,easing:'ease-out'},
-    {transform:point(left,y,base,-15),translate:follow,opacity:1,offset:arrive,easing:lines[row]?.node.matches('h2,h3')?'linear':sweepEase},
-    {transform:point(right,y,base,22),translate:follow,opacity:1,offset:arrive+.34,easing:sweepEase},
-    {transform:'translateY('+((i-(workersNow.length-1)/2)*6)+'px) scale(.42)',translate:'0 0',opacity:.8}
-   ],speed,delay,'linear')
+    {...from,easing:'ease-in'},
+    {transform:point(midX,midY+Math.sin(angle)*42,base,angle*3),opacity:1,offset:arrive*.5/finish,easing:'ease-out'},
+    {transform:point(left,y,base,-15),translate:follow,opacity:1,offset:arrive/finish,easing:lines[row]?.node.matches('h2,h3')?'linear':sweepEase},
+    end
+   ],speed*finish,delay,'linear')
   })
  }
  const watch=new IntersectionObserver(entries=>{
@@ -825,6 +860,11 @@ function installSwarm(){
  reduced.addEventListener('change',()=>{
   if(!reduced.matches)return
   for(const a of running)a.cancel()
+  away=false
+  workers.forEach((icon,i)=>{
+   icon.getAnimations().forEach(a=>a.cancel())
+   Object.assign(icon.style,{transform:home(i),translate:'0 0',opacity:'.8'})
+  })
   document.querySelectorAll('.await-build').forEach(el=>el.classList.remove('await-build'))
  })
 }
