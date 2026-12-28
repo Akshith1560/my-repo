@@ -433,6 +433,7 @@ function showIntro(){
 }
 function stopFilm(){
  session++
+ cancelDrawing?.()
  cancelVideo?.()
  rewindIntro()
  for(const a of animations)a.cancel()
@@ -444,39 +445,134 @@ function animatePart(el,frames,duration,delay=0){
  animations.push(animation)
  return animation
 }
+const ink=cursor.getContext('2d')
+const palette=['#865cff','#ff645e','#299dff','#03bf95','#f79827','#ee53a3']
+const clamp01=x=>Math.max(0,Math.min(1,x))
+let cancelDrawing
+function drawSequence(duration,paint){
+ const ratio=Math.min(devicePixelRatio,2)
+ cursor.width=innerWidth*ratio
+ cursor.height=innerHeight*ratio
+ cursor.hidden=false
+ ink.setTransform(ratio,0,0,ratio,0,0)
+ return new Promise(resolve=>{
+  let handle
+  const start=performance.now()
+  function end(){
+   cancelAnimationFrame(handle)
+   cursor.hidden=true
+   cancelDrawing=null
+   resolve()
+  }
+  cancelDrawing=end
+  function tick(now){
+   const elapsed=Math.max(0,now-start)
+   ink.clearRect(0,0,innerWidth,innerHeight)
+   paint(elapsed)
+   if(elapsed<duration)handle=requestAnimationFrame(tick)
+   else end()
+  }
+  tick(start)
+ })
+}
+const arrow=new Path2D('M0 0L16 12L8 13L4 19Z')
+function drawArrow(x,y,color,size,angle){
+ ink.save()
+ ink.translate(x,y)
+ ink.rotate(angle)
+ ink.scale(size,size)
+ ink.fillStyle=color
+ ink.strokeStyle='white'
+ ink.lineWidth=1.5
+ ink.fill(arrow)
+ ink.stroke(arrow)
+ ink.restore()
+}
+function buildHero(parts){
+ const boxes=parts.map(el=>el.getBoundingClientRect())
+ const delays=[410,560,715,985,1330,640]
+ const durations=[360,430,660,650,440,1090]
+ parts.forEach((el,i)=>{
+  const typing=i===1||i===2
+  const anim=animatePart(el,[
+   {clipPath:'inset(-12% 103% -20% -3%)'},
+   {clipPath:'inset(-12% -8% -20% -3%)'}
+  ],durations[i],delays[i])
+  if(typing)anim.effect.updateTiming({easing:'steps('+el.textContent.trim().length+',end)'})
+ })
+ animatePart($('h1 span'),[{color:'#ff7046'},{color:'#16ae9e'},{color:getComputedStyle($('h1 span')).color}],500,1270)
+ return drawSequence(2150,t=>{
+  boxes.forEach(({left:x,top:y,width:w,height:h},i)=>{
+   const p=clamp01((t-delays[i])/durations[i])
+   const trace=clamp01((t-i*49)/450)
+   const color=palette[i]
+   ink.save()
+   ink.globalAlpha=clamp01((1-p)*2)
+   ink.strokeStyle=color
+   ink.lineWidth=1.25
+   ink.beginPath()
+   ink.roundRect(x-3,y-3,w+6,h+6,Math.min(16,h/3))
+   ink.setLineDash([trace*2*(w+h+12),30000])
+   ink.stroke()
+   for(let j=0;j<3;j++){
+    const u=1-Math.pow(1-trace,3)
+    const tx=x+w*(j===0?p:j===1?trace:1-trace)
+    const ty=y+h*(j===0?.55:j===1?0:1)
+    const a=(i*3+j)*Math.PI/9
+    const px=tx+(1-u)*innerWidth*.42*Math.cos(a)
+    const py=ty+(1-u)*innerHeight*.4*Math.sin(a)
+    ink.setLineDash([])
+    drawArrow(px,py,color,j===0?1.1:.73,j===1?1.55:j===2?-1.6:0)
+   }
+   ink.restore()
+  })
+ })
+}
+function particleCredits(){
+ const mask=document.createElement('canvas')
+ mask.width=560
+ mask.height=120
+ const pen=mask.getContext('2d')
+ pen.font='bold 94px Space, Arial'
+ pen.textAlign='center'
+ pen.fillText('Thank you',280,87,540)
+ const data=pen.getImageData(0,0,560,120).data
+ const dots=[]
+ const scale=Math.min(innerWidth*.87/560,innerHeight*.55/120,2.5)
+ for(let y=0;y<120;y+=4)for(let x=0;x<560;x+=4){
+  if(data[(y*560+x)*4+3]>120)dots.push({x:(x-280)*scale,y:(y-60)*scale,a:Math.random()*6.28,r:Math.random()*innerWidth*.68,delay:Math.random()*390})
+ }
+ return drawSequence(3200,t=>{
+  ink.globalAlpha=clamp01((3200-t)/550)*clamp01(t/300)
+  dots.forEach(({x,y,a,r,delay},i)=>{
+   const spread=Math.pow(1-clamp01((t-delay)/1150),3)+Math.pow(clamp01((t-2100-delay)/710),2)
+   const angle=a+spread*1.6
+   const px=innerWidth/2+x+Math.cos(angle)*r*spread
+   const py=innerHeight/2+y+Math.sin(angle)*r*spread
+   drawArrow(px,py,i%3===0?palette[i%5]:'#f4eeff',scale*.21+spread*.35,angle*spread)
+  })
+  ink.globalAlpha=1
+ })
+}
 async function playFilm(outro=false){
  stopFilm()
  if(reduced.matches||!film.animate)return
  const run=session
  const parts=['.open','#greeting','h1','.degree','.actions','figure'].map($)
  film.hidden=false
- $('#cinema strong').style.display=outro?'block':'none'
  lights.style.display=outro?'none':'block'
  try{
-  if(outro){
-   animatePart($('#cinema strong'),[{opacity:0,scale:'.6'},{opacity:1,scale:'1',offset:.4},{opacity:0,scale:'1.15'}],2100)
-  }else{
-   await showIntro()
-   if(run!==session)return
-   lights.pause()
-  }
-  const curtain=animatePart(film,[{opacity:1},{opacity:0}],outro?260:120,outro?1870:0)
-  if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],300)
-  await curtain.finished
+  if(outro)await particleCredits()
+  else await showIntro()
   if(run!==session)return
-  if(!outro){
-   cursor.hidden=false
-   const path=parts.map((el,index)=>{
-    const r=el.getBoundingClientRect()
-    const x=Math.max(8,Math.min(innerWidth-112,r.left+Math.min(r.width*.72,250)))
-    const y=Math.min(innerHeight-65,r.top+r.height*.55)
-    animatePart(el,[{clipPath:'inset(0 100% 0 0)',opacity:.1,translate:'0 10px'},{clipPath:'inset(0)',opacity:1,translate:'0 0'}],430,index*245)
-    return {transform:'translate('+x+'px,'+y+'px)'}
-   })
-   film.hidden=true
-   rewindIntro()
-   await animatePart(cursor,[...path,{...path.at(-1),opacity:0}],1700).finished
-  }
+  lights.pause()
+  const covers=outro?[]:parts.map(el=>animatePart(el,[{opacity:0},{opacity:0}],150))
+  await animatePart(film,[{opacity:1},{opacity:0}],outro?240:120).finished
+  if(run!==session)return
+  film.hidden=true
+  rewindIntro()
+  covers.forEach(a=>a.cancel())
+  if(!outro)await buildHero(parts)
  }catch{}finally{if(run===session)stopFilm()}
 }
 $('#skip').onclick=stopFilm
@@ -497,3 +593,55 @@ function motionPreference(){
 motionPreference()
 reduced.addEventListener('change',motionPreference)
 if(!location.hash&&scrollY===0)playFilm()
+
+// Keep the project links directly usable outside the gallery.
+const gallery=$('#gallery')
+const projects=[...document.querySelectorAll('.cards a,.list a')]
+let projectIndex=0
+function selectProject(index){
+ projectIndex=(index+projects.length)%projects.length
+ const project=projects[projectIndex]
+ const title=project.querySelector('h3')?.textContent||project.firstChild.textContent.trim()
+ const slide=$('#slide')
+ const visual=document.createElement('div')
+ visual.className='visual'
+ visual.setAttribute('aria-hidden','true')
+ visual.style.setProperty('--hue',[255,174,19,214,318,135,46][projectIndex])
+ const symbol=document.createElement('b')
+ symbol.textContent=['✳','◈','✺','{ }','▰','∿','⌘'][projectIndex]
+ visual.append(symbol)
+ const heading=document.createElement('h2')
+ heading.id='projectTitle'
+ heading.textContent=title
+ slide.replaceChildren(visual,heading,project.querySelector('p,em').cloneNode(true))
+ const stack=project.querySelector('code')
+ if(stack)slide.append(stack.cloneNode(true))
+ $('#repository').href=project.href
+ $('#count').textContent='Project '+(projectIndex+1)+' / '+projects.length
+ if(!reduced.matches)slide.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
+}
+$('#explore').onclick=()=>{
+ gallery.showModal()
+ selectProject(0)
+}
+$('#dismiss').onclick=()=>gallery.close()
+$('#previousProject').onclick=()=>selectProject(projectIndex-1)
+$('#nextProject').onclick=()=>selectProject(projectIndex+1)
+gallery.onkeydown=e=>{
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+  e.preventDefault()
+  selectProject(projectIndex+(e.key==='ArrowRight'?1:-1))
+ }
+}
+let swipeStart
+gallery.ontouchstart=e=>swipeStart=e.touches[0]
+gallery.ontouchend=e=>{
+ if(!swipeStart)return
+ const dx=e.changedTouches[0].clientX-swipeStart.clientX
+ if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-swipeStart.clientY))selectProject(projectIndex-Math.sign(dx))
+ swipeStart=null
+}
+gallery.onclick=e=>{
+ const r=gallery.getBoundingClientRect()
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gallery.close()
+}
