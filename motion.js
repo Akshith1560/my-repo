@@ -249,18 +249,60 @@ const centers=[[78.4867,17.385],[78.5085781,17.4453125],[78.5518283,17.4266689]]
 const surface=$('#flymap')
 const mapFrame=$('.local iframe')
 let launch,cityMap,marker,selected=0,ready=false,requested=false
+let hasFlown=false,orbiting=false,mapVisible=false
+function stopCamera(){
+ clearTimeout(launch)
+ orbiting=false
+ cityMap.off('moveend',arrive)
+ cityMap.off('moveend',rotateCampus)
+ cityMap.stop()
+}
+function rotateCampus(){
+ if(!orbiting||!mapVisible||document.hidden||reduced.matches)return
+ cityMap.once('moveend',rotateCampus)
+ cityMap.rotateTo(cityMap.getBearing()+120,{duration:30000,easing:t=>t})
+}
+function arrive(){
+ if(selected && !reduced.matches){
+  orbiting=true
+  rotateCampus()
+ }
+}
+function updateOrbit(){
+ if(!orbiting)return
+ cityMap.off('moveend',rotateCampus)
+ cityMap.stop()
+ rotateCampus()
+}
+new IntersectionObserver(([entry])=>{
+ mapVisible=entry.isIntersecting
+ updateOrbit()
+}).observe(surface)
+document.addEventListener('visibilitychange',updateOrbit)
+reduced.addEventListener('change',()=>{
+ if(ready&&reduced.matches)fly(selected,false)
+})
 function fly(index,animate){
  const center=centers[index]
- clearTimeout(launch)
- cityMap.stop()
+ stopCamera()
  marker.setLngLat(center)
  const target={center,zoom:index?17.5:11,pitch:index?58:25,bearing:index?-24:0}
  if(!animate||reduced.matches){
+  if(animate)hasFlown=true
   cityMap.jumpTo(target)
   return
  }
+ if(hasFlown){
+  cityMap.once('moveend',arrive)
+  cityMap.flyTo({...target,duration:3600,curve:1.25})
+  return
+ }
+ hasFlown=true
  cityMap.jumpTo({center,zoom:Math.log2(surface.clientHeight*.54/165),pitch:0,bearing:0})
- launch=setTimeout(()=>cityMap.easeTo({...target,duration:5200,easing:t=>t*t*(3-2*t)}),950)
+ launch=setTimeout(()=>{
+  cityMap.once('moveend',arrive)
+  cityMap.easeTo({...target,duration:5200,easing:t=>t*t*(3-2*t)})
+ },950)
 }
 function showLocation(index,animate=true){
  selected=index
@@ -304,7 +346,7 @@ function loadMap(){
   try{
    cityMap=new maplibregl.Map({container:surface,style:earthStyle,
     center:centers[0],zoom:11,scrollZoom:false,attributionControl:{compact:true}})
-   cityMap.on('dragstart',()=>clearTimeout(launch))
+   for(const event of ['pointerdown','keydown','dblclick'])surface.addEventListener(event,stopCamera,true)
    cityMap.addControl(new maplibregl.NavigationControl(),'top-right')
    marker=new maplibregl.Marker({color:'#7141ed'}).setLngLat(centers[0]).addTo(cityMap)
    cityMap.once('load',()=>{
