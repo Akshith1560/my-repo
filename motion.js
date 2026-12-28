@@ -33,6 +33,10 @@ function update(){
   const el=scenes[i]
   const delay=el.matches('.tiles article,.cards a')?Array.from(el.parentElement.children).indexOf(el)*.04:0
   const progress=Math.max(0,Math.min(1,(top+height)/Math.min(150,innerHeight*.19),((innerHeight-top)/innerHeight-delay)/.29))
+  if(el.matches('.map')){
+   const page=Math.max(0,Math.min(1,(innerHeight*.88-top)/Math.min(420,innerHeight*.48)))
+   el.style.setProperty('--page',(page*page*(3-2*page)).toFixed(3))
+  }
   const value=reduced.matches||(scrollY>=end-1&&top>0)?'1':progress.toFixed(3)
   if(el.style.getPropertyValue('--p')!==value)el.style.setProperty('--p',value)
  })
@@ -225,45 +229,45 @@ if(!reduced.matches)requestDraw()
 
 function toggleMenu(open){
  $('#menu').setAttribute('aria-expanded',String(open))
- $('#links').hidden=!open
+ $('#links').inert=!open
 }
-$('#menu').onclick=()=>toggleMenu($('#links').hidden)
+$('#menu').onclick=()=>toggleMenu($('#links').inert)
 document.addEventListener('click',e=>{if(!e.target.closest('#menu'))toggleMenu(false)})
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){
-  if(!$('#links').hidden)$('#menu').focus()
+  if(!$('#links').inert)$('#menu').focus()
   toggleMenu(false)
   stopFilm()
  }
 })
 $('.island').onfocusout=e=>{if(e.relatedTarget&&!$('.island').contains(e.relatedTarget))toggleMenu(false)}
-const zones=[
- ['London','Europe/London',-.13,51.5],
- ['New York','America/New_York',-74,40.7],
- ['Hyderabad','Asia/Kolkata',78.48,17.39],
- ['Tokyo','Asia/Tokyo',139.7,35.7]
+const locations=[
+ ['My location','Hyderabad','Tarnaka · Nacharam · Secunderabad','Hyderabad, Telangana, India',11],
+ ['School','St. Peter’s Model School','Hyderabad',"St. Peter's Model School, Hyderabad, Telangana",16]
 ]
-let zone=2
-function setZone(i){
- zone=i
- $('.local').hidden=$('.areas').hidden=i!==2
- $('.atlas').hidden=i===2
- const [name,timeZone,x,y]=zones[i]
+function showLocation(index){
+ const [,name,caption,query,zoom]=locations[index]
+ const frame=$('.local iframe')
+ const encoded=encodeURIComponent(query)
  $('#place').textContent=name
- $('#clock').textContent=new Date().toLocaleString('en-US',{timeZone,weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
- $('.pin').style.left=(x+180)/3.6+'%'
- $('.pin').style.top=(90-y)/1.8+'%'
- Array.from($('#zones').children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)))
+ frame.title=name+' map'
+ frame.src='https://maps.google.com/maps?q='+encoded+'&z='+zoom+'&output=embed'
+ $('.areas').textContent=caption+' ↗'
+ $('.areas').href='https://www.google.com/maps/search/?api=1&query='+encoded
+ Array.from($('#zones').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
 }
-$('.atlas').insertAdjacentHTML('beforeend','<div class="pin"></div>')
-zones.forEach(([name],i)=>{
+locations.forEach(([label],i)=>{
  const button=document.createElement('button')
- button.textContent=name
- button.onclick=()=>setZone(i)
+ button.textContent=label
+ button.onclick=()=>showLocation(i)
  $('#zones').append(button)
 })
-setZone(zone)
-setInterval(()=>setZone(zone),30000)
+showLocation(0)
+function updateClock(){
+ $('#clock').textContent=new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
+}
+updateClock()
+setInterval(updateClock,30000)
 $('#copy').onclick=async e=>{
  const button=e.currentTarget
  try{

@@ -16,7 +16,7 @@ header>*{pointer-events:auto}
 .logo span,h2 span{color:var(--violet)}
 .gh,.open,.controls,.actions>*,article,.cards a,.list a,#switch,footer,#zones button{border-radius:30px;border:1px solid #fff;background:linear-gradient(135deg,#ffffffbc,#ffffff62);box-shadow:inset 0 1px 2px #fff,0 6px 22px #342b6610,0 0 0 1px #27294f0b;backdrop-filter:blur(18px) saturate(160%)}
 .gh,.open,#switch,#zones button{padding:9px 16px;font-size:14px}
-.island{position:absolute;left:50%;top:16px;transform:translateX(-50%);border-radius:28px;color:white;background:#0b0b11f5;box-shadow:0 10px 28px #18192b35,inset 0 1px 2px #ffffff61;width:180px;transition:width .42s cubic-bezier(.25,1.45,.5,1);overflow:hidden}
+.island{position:absolute;left:50%;top:16px;transform:translateX(-50%);border-radius:28px;color:white;background:#0b0b11f5;box-shadow:0 10px 28px #18192b35,inset 0 1px 2px #ffffff61;width:180px;transition:width .46s cubic-bezier(.22,.8,.25,1);overflow:hidden}
 .island:has([aria-expanded=true]){width:min(352px,94vw)}
 #menu{height:52px;width:100%;padding:0 20px;font-size:14px}
 i{display:inline-block;width:9px;height:9px;background:#28d794;border-radius:50%;box-shadow:0 0 0 4px #29cf8e24}
@@ -46,7 +46,7 @@ figcaption{font:12px monospace;margin-bottom:10px}
 .controls{display:inline-flex;gap:5px}
 .controls button{width:43px;height:43px;font-size:14px}
 .controls a{font-size:14px;min-width:96px}
-#switch{margin-left:8px}
+#switch{display:block;margin:16px auto 0}
 .stickers b{display:grid;place-items:center;position:absolute;width:60px;height:60px;border-radius:19px;box-shadow:0 8px 20px #3c336c22,inset 0 2px 1px #fff9;font-size:26px;z-index:1;pointer-events:none}
 .stickers b:first-child{top:9%;left:9%;rotate:-13deg;background:#ffdb67}
 .stickers b:nth-child(2){top:12%;right:6%;rotate:12deg;background:#fff;color:#6650eb;font:37px Arial}

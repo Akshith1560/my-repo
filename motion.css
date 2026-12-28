@@ -11,10 +11,8 @@ html{scroll-behavior:smooth}
 @keyframes float{to{translate:0 -12px;rotate:3deg}}
 .open i,.pin{animation:pulse 2s infinite}
 @keyframes pulse{from{box-shadow:0 0 0 0 #23b88c66}to{box-shadow:0 0 0 11px transparent}}
-.cards a:hover,.tiles article:hover{transform:translateY(-7px) rotate(-1deg)}
+.cards a:hover{transform:translateY(-7px) rotate(-1deg)}
 .list a:hover{transform:translateX(5px)}
-nav{animation:appear .35s ease both}
-@keyframes appear{from{opacity:0;transform:translateY(-15px)}}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 body{max-width:none;padding:0 clamp(14px,3vw,68px)}
@@ -60,17 +58,15 @@ section,footer{margin-bottom:clamp(32px,3.6vw,68px)}
 @media(prefers-reduced-motion:no-preference){
  .scene{opacity:calc(.13 + .87 * var(--p,1));transition-property:transform,color,background}
  .scene:focus-within{--p:1!important}
- .tiles article,.cards a,.groups article,#education article,.list a{scale:calc(.91 + .09 * var(--p,1))}
- .tiles article:nth-child(odd),.cards a:nth-child(odd){rotate:calc((var(--p,1) - 1)*5deg)}
+ .cards a,.groups article,#education article,.list a{scale:calc(.91 + .09 * var(--p,1))}
+ .cards a:nth-child(odd){rotate:calc((var(--p,1) - 1)*5deg)}
  .tiles h3,section>h2{width:fit-content;background:linear-gradient(#906aff50 0 0) left 95% / calc(100% * var(--p,1)) 28% no-repeat}
  #spoken span{clip-path:inset(0 calc(100% - 100% * var(--p,1)) 0 0)}
  .groups span{transform:translateY(calc((1 - var(--p,1))*18px))}
- ol{transform-origin:right center;transform:perspective(1500px) rotateY(calc((var(--p,1) - 1)*85deg))}
 }
 .intro{margin-bottom:2vw}
 .band{overflow:hidden;border-block:1px solid var(--line);margin:18px 0 3vw;padding:.65em 0;font-size:clamp(15px,1.6vw,36px);font-weight:700;letter-spacing:-.04em;text-transform:uppercase}
 .band div{width:max-content;white-space:nowrap;display:flex;translate:var(--shift,0%)}
-.band span::first-letter{color:#fb5445}
 .band span{display:block}
 footer{position:relative;isolation:isolate;margin-bottom:20px;background:radial-gradient(ellipse at 85% 115%,#822539,transparent 55%),#141322}
 #orbit{position:absolute;inset:0;z-index:-1;pointer-events:none}
@@ -80,3 +76,38 @@ footer{position:relative;isolation:isolate;margin-bottom:20px;background:radial-
  @keyframes glint{to{transform:translate(calc(var(--dx)*1.13),calc(var(--dy)*1.16)) scale(.42);opacity:.32}}
 }
 #orbit{content-visibility:auto}
+
+.drawer{display:grid;grid-template-rows:0fr}
+.drawer>div{min-height:0;overflow:hidden}
+.island:has([aria-expanded=true]) .drawer{grid-template-rows:1fr}
+#links{width:min(352px,94vw);margin:0 auto}
+#links[inert]{opacity:0}
+#clock{display:block;margin-top:12px}
+#place{min-height:1.2em}
+.cover{overflow:hidden}
+.cover b{display:grid;place-items:center;line-height:1}
+@media(prefers-reduced-motion:no-preference){
+ .drawer{transition:grid-template-rows .48s cubic-bezier(.4,0,.2,1)}
+ #links{transition:opacity .25s ease .16s}
+ #links[inert]{transition-delay:0s;transition-duration:.13s}
+ .tiles article{
+  transform:translateY(calc(26px * (1 - var(--p,1)))) scale(calc(.94 + .06 * var(--p,1)));
+  transition:transform .42s cubic-bezier(.2,.8,.25,1),opacity .32s,box-shadow .4s;
+ }
+ .tiles article:hover{transform:translateY(-7px) scale(1.015);box-shadow:0 16px 36px #291d5426}
+ .map{
+  transform-origin:left center;
+  transform:perspective(1800px) rotateY(calc(82deg * (1 - var(--page,1))));
+  transition:transform .32s ease-out;
+ }
+ .map:has(:focus-visible){--page:1!important}
+ .map:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#1d144a99,transparent 60%,#fff8);opacity:calc(1 - var(--page,1))}
+ .map{position:relative}
+ .cover b{animation:drift 3.8s ease-in-out infinite alternate;transition:scale .5s,rotate .65s cubic-bezier(.2,.75,.25,1)}
+ .cards a:nth-child(2) b{animation-delay:-1.4s}
+ .cards a:last-child b{animation-delay:-2.7s}
+ .cards a:is(:hover,:focus-visible) b{scale:1.16;rotate:24deg}
+ .cards a:nth-child(2):is(:hover,:focus-visible) b{rotate:90deg}
+ .cards a:last-child:is(:hover,:focus-visible) b{rotate:180deg}
+ @keyframes drift{from{translate:0 -6px;transform:rotate(-5deg)}to{translate:0 6px;transform:rotate(5deg)}}
+}
