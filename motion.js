@@ -488,23 +488,30 @@ function drawArrow(x,y,color,size,angle,ink=cursor.getContext("2d")){
  ink.stroke(arrow)
  ink.restore()
 }
+// Matching cubic curves for canvas and Web Animations.
+const sweepEase='cubic-bezier(.333,0,.667,1)'
+function sweep(t){
+ const x=clamp01(t)
+ return x*x*(3-2*x)
+}
 function buildHero(parts){
  const boxes=parts.map(el=>el.getBoundingClientRect())
- const delays=[520,720,950,1320,1940,840]
- const durations=[610,690,940,940,720,1540]
+ const delays=[460,630,820,1140,1670,730]
+ const durations=[530,600,810,810,620,1330]
  parts.forEach((el,i)=>{
   const typing=i===1||i===2
   const anim=animatePart(el,[
    {clipPath:'inset(-12% 103% -20% -3%)'},
    {clipPath:'inset(-12% -8% -20% -3%)'}
   ],durations[i],delays[i])
-  if(typing)anim.effect.updateTiming({easing:'steps('+el.textContent.trim().length+',end)'})
+  anim.effect.updateTiming({easing:typing?'steps('+el.textContent.trim().length+',end)':sweepEase})
  })
- animatePart($('h1 span'),[{color:'#ff7046'},{color:'#16ae9e'},{color:getComputedStyle($('h1 span')).color}],720,1780)
- return drawSequence(2960,t=>{
+ animatePart($('h1 span'),[{color:'#ff7046'},{color:'#16ae9e'},{color:getComputedStyle($('h1 span')).color}],620,1530)
+ return drawSequence(2550,t=>{
   boxes.forEach(({left:x,top:y,width:w,height:h},i)=>{
-   const p=clamp01((t-delays[i])/durations[i])
-   const trace=clamp01((t-i*74)/650)
+   const progress=clamp01((t-delays[i])/durations[i])
+   const p=i===1||i===2?progress:sweep(progress)
+   const trace=sweep((t-i*64)/560)
    const color=palette[i]
    ink.save()
    ink.globalAlpha=clamp01((1-p)*2)
@@ -515,7 +522,7 @@ function buildHero(parts){
    ink.setLineDash([trace*2*(w+h+12),30000])
    ink.stroke()
    for(let j=0;j<3;j++){
-    const u=1-Math.pow(1-trace,3)
+    const u=trace
     const tx=x+w*(j===0?p:j===1?trace:1-trace)
     const ty=y+h*(j===0?.55:j===1?0:1)
     const a=(i*3+j)*Math.PI/9
@@ -692,7 +699,7 @@ function installSwarm(){
   if(!targets.length)return
   const small=compact.matches
   const workersNow=workers
-  const speed=2100
+  const speed=1750
   const startX=innerWidth-10,startY=innerHeight*.5
   const jobs=[]
   targets.forEach(({el,box},i)=>{
@@ -716,7 +723,7 @@ function installSwarm(){
     const chip=node.matches('span,button,.actions a')
     const time=delay+speed*(.29+.24*k/Math.max(1,lines.length-1))
     if(chip)motion(node,[{opacity:0,transform:'translateY(9px) scale(.74)'},{opacity:1,transform:'none'}],speed*.23,time)
-    else motion(node,[{clipPath:'inset(-8px 100% -8px 0)'},{clipPath:'inset(-8px -6px -8px 0)'}],speed*.34,time,node.matches('h2,h3')?'steps(22,end)':'linear')
+    else motion(node,[{clipPath:'inset(-8px 100% -8px 0)'},{clipPath:'inset(-8px -6px -8px 0)'}],speed*.34,time,node.matches('h2,h3')?'steps(22,end)':sweepEase)
    })
    if(!el.matches('h2,.list a,#explore,.map')){
     const wire=document.createElement('div')
@@ -747,11 +754,10 @@ function installSwarm(){
    icon.getAnimations().forEach(a=>a.cancel())
    const base=small ? .67 : .86
    motion(icon,[
-    {transform:from,translate:'0 0',opacity:.55},
-    {transform:point((startX+left)/2,y+Math.sin(angle)*68,base,angle*3),opacity:1,offset:.16},
-    {transform:point(left,y,base,-15),translate:'0 var(--follow)',opacity:1,offset:arrive},
-    {transform:point(right,y,base,22),translate:'0 var(--follow)',opacity:1,offset:arrive+.34},
-    {transform:point(right+Math.sin(angle)*42,y-38,base*.8,60),opacity:.8,offset:arrive+.39},
+    {transform:from,translate:'0 0',opacity:.55,easing:'ease-in'},
+    {transform:point((startX+left)/2,y+Math.sin(angle)*68,base,angle*3),opacity:1,offset:arrive*.5,easing:'ease-out'},
+    {transform:point(left,y,base,-15),translate:'0 var(--follow)',opacity:1,offset:arrive,easing:lines[row]?.node.matches('h2,h3')?'linear':sweepEase},
+    {transform:point(right,y,base,22),translate:'0 var(--follow)',opacity:1,offset:arrive+.34,easing:sweepEase},
     {transform:'translateY('+((i-(workersNow.length-1)/2)*6)+'px) scale(.33)',translate:'0 0',opacity:.55}
    ],speed,delay,'linear')
   })
