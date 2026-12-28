@@ -198,6 +198,17 @@ track.onkeydown=e=>{
 }
 $('#switch').onclick=e=>{
  const play=$('#play'),art=$('#sculpture')
+ if(!play.hidden&&!document.querySelector('script[src="art.js"]')){
+  const script=document.createElement('script')
+  script.src='art.js'
+  script.onerror=()=>{
+   script.remove()
+   play.hidden=false
+   art.hidden=true
+   $('#switch').textContent='Retry 3D knot'
+  }
+  document.head.append(script)
+ }
  play.hidden=!play.hidden
  art.hidden=!play.hidden
  e.currentTarget.textContent=play.hidden?'Drive the circuit':'3D knot'
@@ -221,7 +232,8 @@ track.onpointerdown=e=>{
 track.onpointerup=e=>{
  if(Math.abs(e.clientX-startX)>24)drive(e.clientX>startX?1:-1)
 }
-if(!reduced.matches)requestDraw()
+if(!reduced.matches&&!compact.matches)requestDraw()
+else position=target
 
 function toggleMenu(open){
  $('#menu').setAttribute('aria-expanded',String(open))
@@ -307,8 +319,8 @@ function showLocation(index,animate=true){
  const encoded=encodeURIComponent(query)
  $('#place').textContent=name
  mapFrame.title=name+' map'
- if(!ready)mapFrame.src='https://maps.google.com/maps?q='+encoded+'&z='+zoom+'&output=embed'
- else fly(index,animate)
+ if(ready)fly(index,animate)
+ else if(animate||mapFrame.dataset.active)mapFrame.src='https://maps.google.com/maps?q='+encoded+'&z='+zoom+'&output=embed'
  $('.areas').textContent=caption+' ↗'
  $('.areas').href=placeLink||'https://www.google.com/maps/search/?api=1&query='+encoded
  Array.from($('#zones').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
@@ -361,8 +373,17 @@ Array.from($('#zones').children).forEach((button,index)=>{
 })
 showLocation(0,false)
 const nearMap=new IntersectionObserver(entries=>{
- if(entries.some(e=>e.isIntersecting)){nearMap.disconnect();loadMap()}
-},{rootMargin:'800px'})
+ if(entries.some(e=>e.isIntersecting)){
+  nearMap.disconnect()
+  loadMap()
+  setTimeout(()=>{
+   if(!ready){
+    mapFrame.dataset.active='true'
+    showLocation(selected,false)
+   }
+  },2500)
+ }
+},{rootMargin:compact.matches?'120px':'450px'})
 nearMap.observe($('.local'))
 function updateClock(){
  $('#clock').textContent=new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
@@ -507,7 +528,7 @@ function buildHero(parts){
   anim.effect.updateTiming({easing:typing?'steps('+el.textContent.trim().length+',end)':sweepEase})
  })
  animatePart($('h1 span'),[{color:'#ff7046'},{color:'#16ae9e'},{color:getComputedStyle($('h1 span')).color}],620,1530)
- return drawSequence(2550,t=>{
+ return drawSequence(2770,t=>{
   boxes.forEach(({left:x,top:y,width:w,height:h},i)=>{
    const progress=clamp01((t-delays[i])/durations[i])
    const p=i===1||i===2?progress:sweep(progress)
@@ -529,7 +550,13 @@ function buildHero(parts){
     const px=tx+(1-u)*innerWidth*.42*Math.cos(a)
     const py=ty+(1-u)*innerHeight*.4*Math.sin(a)
     ink.setLineDash([])
-    drawArrow(px,py,color,j===0?1.1:.73,j===1?1.55:j===2?-1.6:0)
+    const id=i*3+j
+    const home=sweep((t-delays[i]-durations[i])/460)
+    const size=j===0?1.1:.73
+    const turn=j===1?1.55:j===2?-1.6:0
+    ink.globalAlpha=1-home*.25
+    drawArrow(px+(innerWidth-10-px)*home,py+(innerHeight/2+(id-8.5)*6-py)*home,
+      palette[id%6],size+(.42-size)*home,turn*(1-home))
    }
    ink.restore()
   })
@@ -654,7 +681,7 @@ gallery.onclick=e=>{
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gallery.close()
 }
 
-// Build each block once. The observer releases it as soon as the crew arrives.
+// One ordered queue owns the crew. Scroll events only extend the queue.
 function installSwarm(){
  const dock=document.createElement('div')
  dock.id='crew'
@@ -667,49 +694,64 @@ function installSwarm(){
  const workers=Array.from({length:18},(_,i)=>{
   const icon=document.createElement('span')
   icon.style.color=palette[i%palette.length]
-  icon.style.transform='translateY('+((i-8.5)*6)+'px) scale(.33)'
+  icon.style.transform='translateY('+((i-8.5)*6)+'px) scale(.42)'
   dock.append(icon)
   return icon
  })
- const pending=new Set()
+ const blocks=[...document.querySelectorAll('section>h2,.heading h2,.tiles article,ol li,.map,.groups article,#education article,#explore,.cards a,.list a,footer')]
  const running=new Set()
- let raf=0
+ let raf=0,next=0,through=-1,busy=false
+ function schedule(){
+  if(!busy&&!raf&&next<=through&&film.hidden&&cursor.hidden)raf=requestAnimationFrame(assemble)
+ }
  function motion(node,frames,duration,delay=0,easing='cubic-bezier(.2,.7,.22,1)'){
   const a=node.animate(frames,{duration,delay,easing,fill:'backwards'})
   running.add(a)
   a.onfinish=a.oncancel=()=>running.delete(a)
   return a
  }
- function assemble(){
+ async function assemble(){
   raf=0
-  if(!film.hidden||!cursor.hidden)return
-  const batch=[...pending]
-  pending.clear()
-  if(!batch.length)return
-  if(reduced.matches){
-   batch.forEach(el=>el.classList.remove('await-build'))
-   return
+  if(busy||!film.hidden||!cursor.hidden||next>through)return
+  busy=true
+  try{
+   // Include skipped rows even when a fling passed them between two frames.
+   const batch=[]
+   const first=blocks[next].getBoundingClientRect()
+   while(next<=through){
+    const el=blocks[next]
+    const box=el.getBoundingClientRect()
+    if(batch.length&&(Math.abs(box.top-first.top)>6||el.parentElement!==batch[0].el.parentElement))break
+    batch.push({el,box})
+    watch.unobserve(el)
+    next++
+    if(el.matches('li'))$('ol').style.setProperty('--fill',(Array.from(el.parentNode.children).indexOf(el)+1)/4)
+   }
+   if(reduced.matches){
+    batch.forEach(({el})=>el.classList.remove('await-build'))
+    return
+   }
+   const visible=batch.some(({box})=>box.bottom>0&&box.top<innerHeight)
+   buildRow(batch,visible)
+   await Promise.allSettled([...running].map(a=>a.finished))
+  }finally{
+   busy=false
+   schedule()
   }
-  // Read geometry once per batch, before making any visual changes.
-  const targets=batch.map(el=>({el,box:el.getBoundingClientRect()}))
-    .filter(({box})=>box.bottom>0&&box.top<innerHeight)
-  for(const el of batch){
-   if(!targets.some(t=>t.el===el))watch.observe(el)
-  }
-  if(!targets.length)return
+ }
+ function buildRow(targets,visible){
   const small=compact.matches
   const workersNow=workers
-  const speed=1750
+  const speed=visible?1750:32
   const startX=innerWidth-10,startY=innerHeight*.5
   const jobs=[]
   targets.forEach(({el,box},i)=>{
-   const delay=Math.min(i*65,210)
+   const delay=visible?Math.min(i*65,210):0
    const content=el.matches('h2,.list a,#explore')?[el]:[...el.querySelectorAll(
     ':scope > h2,:scope > h3,:scope > p,:scope > small,:scope > code,:scope > .cover,:scope > .actions > *,:scope > button,:scope > a,:scope > #zones button,:scope > div:not(#orbit) > span')]
    const lines=content.map(node=>({node,r:node.getBoundingClientRect()})).filter(({r})=>r.width)
    jobs.push({el,box,delay,lines,i})
   })
-  const origins=workersNow.map(icon=>getComputedStyle(icon).transform)
   for(const {el,box,delay,lines,i} of jobs){
    el.classList.remove('await-build')
    // Keep the painted surface behind the first wireframe stroke.
@@ -725,7 +767,7 @@ function installSwarm(){
     if(chip)motion(node,[{opacity:0,transform:'translateY(9px) scale(.74)'},{opacity:1,transform:'none'}],speed*.23,time)
     else motion(node,[{clipPath:'inset(-8px 100% -8px 0)'},{clipPath:'inset(-8px -6px -8px 0)'}],speed*.34,time,node.matches('h2,h3')?'steps(22,end)':sweepEase)
    })
-   if(!el.matches('h2,.list a,#explore,.map')){
+   if(visible&&!el.matches('h2,.list a,#explore,.map')){
     const wire=document.createElement('div')
     wire.className='outline-build'
     wire.setAttribute('aria-hidden','true')
@@ -735,6 +777,7 @@ function installSwarm(){
     a.finished.then(()=>wire.remove(),()=>wire.remove())
    }
   }
+  if(!visible)return
   originY=scrollY
   followUntil=performance.now()+speed+440
   dock.style.setProperty('--follow','0px')
@@ -749,30 +792,28 @@ function installSwarm(){
    const left=lane<lines.length?r.left:b.left
    const right=lane<lines.length?r.right:b.right
    const angle=i*2.4
-   const point=(x,y,scale,turn)=>'translate('+Math.round(x-startX)+'px,'+Math.round(y-startY)+'px) rotate('+turn+'deg) scale('+scale+')'
-   const from=origins[i]
-   icon.getAnimations().forEach(a=>a.cancel())
+   const point=(x,y,scale,turn)=>'translate('+Math.round(Math.min(innerWidth-18,Math.max(8,x))-startX)+'px,'+Math.round(Math.min(innerHeight-24,Math.max(12,y))-startY)+'px) rotate('+turn+'deg) scale('+scale+')'
+   const from=icon.style.transform
+   const anchor=Math.min(innerHeight-24,Math.max(12,y))
+   const follow='0 clamp('+Math.round(12-anchor)+'px,var(--follow),'+Math.round(innerHeight-24-anchor)+'px)'
    const base=small ? .67 : .86
    motion(icon,[
-    {transform:from,translate:'0 0',opacity:.55,easing:'ease-in'},
+    {transform:from,translate:'0 0',opacity:.8,easing:'ease-in'},
     {transform:point((startX+left)/2,y+Math.sin(angle)*68,base,angle*3),opacity:1,offset:arrive*.5,easing:'ease-out'},
-    {transform:point(left,y,base,-15),translate:'0 var(--follow)',opacity:1,offset:arrive,easing:lines[row]?.node.matches('h2,h3')?'linear':sweepEase},
-    {transform:point(right,y,base,22),translate:'0 var(--follow)',opacity:1,offset:arrive+.34,easing:sweepEase},
-    {transform:'translateY('+((i-(workersNow.length-1)/2)*6)+'px) scale(.33)',translate:'0 0',opacity:.55}
+    {transform:point(left,y,base,-15),translate:follow,opacity:1,offset:arrive,easing:lines[row]?.node.matches('h2,h3')?'linear':sweepEase},
+    {transform:point(right,y,base,22),translate:follow,opacity:1,offset:arrive+.34,easing:sweepEase},
+    {transform:'translateY('+((i-(workersNow.length-1)/2)*6)+'px) scale(.42)',translate:'0 0',opacity:.8}
    ],speed,delay,'linear')
   })
  }
  const watch=new IntersectionObserver(entries=>{
   for(const {target,isIntersecting} of entries){
-   if(!isIntersecting)continue
-   watch.unobserve(target)
-   if(target.matches('li'))$('ol').style.setProperty('--fill',Math.max(Number($('ol').style.getPropertyValue('--fill')),(Array.from(target.parentNode.children).indexOf(target)+1)/4))
-   pending.add(target)
+   if(isIntersecting)through=Math.max(through,blocks.indexOf(target))
   }
-  if(pending.size&&!raf)raf=requestAnimationFrame(assemble)
+  schedule()
  })
- document.addEventListener('filmend',()=>{if(pending.size&&!raf)raf=requestAnimationFrame(assemble)})
- document.querySelectorAll('section>h2,.heading h2,.tiles article,ol li,.map,.groups article,#education article,#explore,.cards a,.list a,footer').forEach(el=>{
+ document.addEventListener('filmend',schedule)
+ blocks.forEach(el=>{
   if(!reduced.matches)el.classList.add('await-build')
   watch.observe(el)
  })
