@@ -340,7 +340,7 @@ async function playFilm(outro=false){
    if(run!==session)return
    lights.pause()
   }
-  const curtain=animatePart(film,[{opacity:1},{opacity:0}],260,outro?1870:0)
+  const curtain=animatePart(film,[{opacity:1},{opacity:0}],outro?260:120,outro?1870:0)
   if(!outro)for(const el of parts)animatePart(el,[{opacity:0},{opacity:0}],300)
   await curtain.finished
   if(run!==session)return

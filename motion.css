@@ -49,7 +49,6 @@ section,footer{margin-bottom:clamp(32px,3.6vw,68px)}
 [data-theme=dark] .open{color:#8bf4cb}
 [data-theme=dark] :is(.tiles,#education,.stickers,footer .actions){--ink:#19192b;color:#19192b}
 [data-theme=dark] :is(.tiles,#education) p{color:#323448}
-[data-theme=dark] .groups span{background:#393953}
 [data-theme=dark] :is(.bio .actions a:first-child,#zones [aria-pressed=true]){background:#beaeff;color:#151426}
 [data-theme=dark] footer{border-color:#ffffff24;box-shadow:none}
 #cinema{background:black}
@@ -111,3 +110,25 @@ footer{position:relative;isolation:isolate;margin-bottom:20px;background:radial-
  .cards a:last-child:is(:hover,:focus-visible) b{rotate:180deg}
  @keyframes drift{from{translate:0 -6px;transform:rotate(-5deg)}to{translate:0 6px;transform:rotate(5deg)}}
 }
+
+/* Each skill family keeps its hue across themes. */
+.groups article:nth-child(1){--accent:#16b997;--day:#c0f5e6;--night:#10483f}
+.groups article:nth-child(2){--accent:#9474fa;--day:#e2d7ff;--night:#392961}
+.groups article:nth-child(3){--accent:#fb8a51;--day:#ffddc7;--night:#572e20}
+.groups article:nth-child(4){--accent:#449def;--day:#cce6ff;--night:#193b63}
+.groups article:nth-child(5){--accent:#ea64a6;--day:#ffd3e8;--night:#57223f}
+.groups article:nth-child(6){--accent:#eaae28;--day:#ffecab;--night:#503c13}
+.groups article:nth-child(7){--accent:#91c744;--day:#def5bf;--night:#31461e}
+.groups article:nth-child(8){--accent:#15bdd9;--day:#bff2fb;--night:#104454}
+.groups article:nth-child(9){--accent:#f66669;--day:#ffd2d0;--night:#572629}
+.groups article:nth-child(10){--accent:#757cf5;--day:#d6d9ff;--night:#292f61}
+#skills .groups article{
+ background:linear-gradient(125deg,#ffffff40,transparent 75%),var(--day);
+ border-top-color:var(--accent);
+}
+#skills .groups span{background:#ffffffa8}
+[data-theme=dark] #skills .groups article{
+ background:linear-gradient(125deg,transparent,#090a1b55),var(--night);
+ border-color:var(--accent);
+}
+[data-theme=dark] #skills .groups span{background:#06081955;color:#fff}
