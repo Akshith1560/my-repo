@@ -40,7 +40,6 @@ function update(){
   const value=reduced.matches||(scrollY>=end-1&&top>0)?'1':progress.toFixed(3)
   if(el.style.getPropertyValue('--p')!==value)el.style.setProperty('--p',value)
  })
- $('.band').style.setProperty('--shift',reduced.matches?'0%':(-scrollY/Math.max(1,end)*33)+'%')
  const timeline={top:bounds[scenes.indexOf($('ol'))].top,height:$('ol').offsetHeight}
  $('ol').style.setProperty('--fill',Math.max(0,Math.min(1,(innerHeight*.75-timeline.top)/timeline.height)))
  const current=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
@@ -246,24 +245,86 @@ const locations=[
  ['College','College campus','East Marredpally · Secunderabad','CGW5+4CG, East Marredpally, Secunderabad, Telangana 500026',17,'https://maps.google.com/maps?ftid=0x3bcb9a3a0ef8514b:0x863efe951f7eaa7a'],
  ['School','St. Peter’s Model School','Raghavendra Nagar · Nacharam',"St. Peter's Model School, 4-7-19/63-67, Raghavendra Nagar, Nacharam, Uppal, Hyderabad, Telangana 500076",17]
 ]
-function showLocation(index){
+const centers=[[78.4867,17.385],[78.5085781,17.4453125],[78.5518283,17.4266689]]
+const surface=$('#flymap')
+const mapFrame=$('.local iframe')
+let launch,cityMap,marker,selected=0,ready=false,requested=false
+function fly(index,animate){
+ const center=centers[index]
+ clearTimeout(launch)
+ cityMap.stop()
+ marker.setLngLat(center)
+ const target={center,zoom:index?17.5:11,pitch:index?58:25,bearing:index?-24:0}
+ if(!animate||reduced.matches){
+  cityMap.jumpTo(target)
+  return
+ }
+ cityMap.jumpTo({center,zoom:Math.log2(surface.clientHeight*.54/165),pitch:0,bearing:0})
+ launch=setTimeout(()=>cityMap.easeTo({...target,duration:5200,easing:t=>t*t*(3-2*t)}),950)
+}
+function showLocation(index,animate=true){
+ selected=index
  const [,name,caption,query,zoom,placeLink]=locations[index]
- const frame=$('.local iframe')
  const encoded=encodeURIComponent(query)
  $('#place').textContent=name
- frame.title=name+' map'
- frame.src='https://maps.google.com/maps?q='+encoded+'&z='+zoom+'&output=embed'
+ mapFrame.title=name+' map'
+ if(!ready)mapFrame.src='https://maps.google.com/maps?q='+encoded+'&z='+zoom+'&output=embed'
+ else fly(index,animate)
  $('.areas').textContent=caption+' ↗'
  $('.areas').href=placeLink||'https://www.google.com/maps/search/?api=1&query='+encoded
  Array.from($('#zones').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)))
 }
-locations.forEach(([label],i)=>{
- const button=document.createElement('button')
- button.textContent=label
- button.onclick=()=>showLocation(i)
- $('#zones').append(button)
+const earthStyle={
+ version:8,projection:{type:'globe'},
+ sky:{'atmosphere-blend':['interpolate',['linear'],['zoom'],0,1,4,1,7,0]},
+ sources:{
+  earth:{type:'raster',tileSize:256,maxzoom:18,tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],attribution:'Imagery © Esri, Maxar, Earthstar Geographics'},
+  streets:{type:'vector',url:'https://tiles.openfreemap.org/planet'}
+ },
+ layers:[
+  {id:'earth',type:'raster',source:'earth',paint:{'raster-fade-duration':120}},
+  {id:'building-3d',type:'fill-extrusion',source:'streets','source-layer':'building',minzoom:14,
+   filter:['!',['has','hide_3d']],paint:{
+    'fill-extrusion-color':'#e6e5ee',
+    'fill-extrusion-height':['coalesce',['get','render_height'],6],
+    'fill-extrusion-base':['coalesce',['get','render_min_height'],0],
+    'fill-extrusion-opacity':['interpolate',['linear'],['zoom'],14,0,16,.87]
+   }}
+ ]
+}
+function loadMap(){
+ const css=document.createElement('link')
+ css.rel='stylesheet'
+ css.href='maplibre.css'
+ document.head.append(css)
+ const script=document.createElement('script')
+ script.src='maplibre.js'
+ script.onload=()=>{
+  surface.hidden=false
+  try{
+   cityMap=new maplibregl.Map({container:surface,style:earthStyle,
+    center:centers[0],zoom:11,scrollZoom:false,attributionControl:{compact:true}})
+   cityMap.on('dragstart',()=>clearTimeout(launch))
+   cityMap.addControl(new maplibregl.NavigationControl(),'top-right')
+   marker=new maplibregl.Marker({color:'#7141ed'}).setLngLat(centers[0]).addTo(cityMap)
+   cityMap.once('load',()=>{
+    ready=true
+    surface.classList.add('ready')
+    mapFrame.hidden=true
+    fly(selected,requested)
+   })
+  }catch{surface.hidden=true}
+ }
+ document.head.append(script)
+}
+Array.from($('#zones').children).forEach((button,index)=>{
+ button.onclick=()=>{requested=true;showLocation(index)}
 })
-showLocation(0)
+showLocation(0,false)
+const nearMap=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting)){nearMap.disconnect();loadMap()}
+},{rootMargin:'800px'})
+nearMap.observe($('.local'))
 function updateClock(){
  $('#clock').textContent=new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})
 }

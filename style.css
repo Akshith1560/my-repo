@@ -40,7 +40,7 @@ strong{color:var(--ink)}
 .actions>:first-child{background:var(--ink);color:white;box-shadow:0 6px 18px #21194530;border-color:var(--ink)}
 .actions>*:hover,.gh:hover,.open:hover{transform:translateY(-4px)}
 figure{margin:0;position:relative;text-align:center}
-canvas{width:100%;display:block;aspect-ratio:1.36;touch-action:pan-y;cursor:ew-resize;filter:drop-shadow(0 24px 16px #38305c33)}
+figure canvas{width:100%;display:block;aspect-ratio:1.36;touch-action:pan-y;cursor:ew-resize;filter:drop-shadow(0 24px 16px #38305c33)}
 #knot{filter:hue-rotate(105deg) brightness(.65);cursor:grab}
 figcaption{font:12px monospace;margin-bottom:10px}
 .controls{display:inline-flex;gap:5px}
