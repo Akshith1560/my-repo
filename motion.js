@@ -385,9 +385,26 @@ $('#copy').onclick=async e=>{
 const film=$('#cinema'),cursor=$('#pointer')
 const lights=$('#cinema video')
 let animations=[],session=0,cancelVideo
-function showIntro(){
+function introQuality(){
  const width=innerWidth*devicePixelRatio
- const quality=navigator.connection?.saveData?'hd':width>3840?'8k':width>1920?'4k':'hd'
+ return navigator.connection?.saveData?'hd':width>3840?'8k':width>1920?'4k':'hd'
+}
+function prepareIntro(size){
+ const src='intro-'+size+'.mp4'
+ if(lights.getAttribute('src')!==src||lights.error){
+  lights.preload='auto'
+  lights.src=src
+ }
+}
+function rewindIntro(){
+ lights.pause()
+ if(lights.readyState>=1&&lights.currentTime>0)lights.currentTime=0
+}
+// A deep link skips the intro. Warm the video when the menu opens.
+$('#menu').addEventListener('click',()=>{
+ if(!reduced.matches&&!lights.hasAttribute('src'))prepareIntro(introQuality())
+})
+function showIntro(){
  return new Promise(resolve=>{
   let timer
   function finish(){
@@ -408,16 +425,16 @@ function showIntro(){
     lights.onplaying=null
    }
    timer=setTimeout(fallback,3000)
-   lights.src='intro-'+size+'.mp4'
+   prepareIntro(size)
    lights.play().catch(fallback)
   }
-  start(quality)
+  start(introQuality())
  })
 }
 function stopFilm(){
  session++
  cancelVideo?.()
- lights.pause()
+ rewindIntro()
  for(const a of animations)a.cancel()
  animations=[]
  film.hidden=cursor.hidden=true
@@ -457,6 +474,7 @@ async function playFilm(outro=false){
     return {transform:'translate('+x+'px,'+y+'px)'}
    })
    film.hidden=true
+   rewindIntro()
    await animatePart(cursor,[...path,{...path.at(-1),opacity:0}],1700).finished
   }
  }catch{}finally{if(run===session)stopFilm()}
