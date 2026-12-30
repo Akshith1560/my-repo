@@ -634,6 +634,7 @@ const projects=[...document.querySelectorAll('.cards a,.list a')]
 let projectIndex=0
 function selectProject(index){
  projectIndex=(index+projects.length)%projects.length
+ chapters.forEach((key,i)=>key.setAttribute('aria-pressed',String(i===projectIndex)))
  const project=projects[projectIndex]
  const title=project.querySelector('h3')?.textContent||project.firstChild.textContent.trim()
  const slide=$('#slide')
@@ -655,6 +656,17 @@ function selectProject(index){
  $('#count').textContent='Project '+(projectIndex+1)+' / '+projects.length
  if(!reduced.matches)slide.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
 }
+const chapters=projects.map((project,index)=>{
+ const key=document.createElement('button')
+ const title=project.querySelector('h3')?.textContent||project.firstChild.textContent.trim()
+ key.type='button'
+ key.textContent=String(index+1).padStart(2,'0')
+ key.setAttribute('aria-label','Show '+title)
+ key.title=title
+ key.onclick=()=>selectProject(index)
+ $('#chapters').append(key)
+ return key
+})
 $('#explore').onclick=()=>{
  gallery.showModal()
  selectProject(0)
