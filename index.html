@@ -8,7 +8,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
 try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}catch{}
 </script><title>Akshith Indla — Full-stack developer</title>
 <meta name="description" content="Akshith Indla’s projects in AI, cloud infrastructure and full-stack development.">
-<link rel="stylesheet" href="style.css?v=filmstrip3"><link rel="stylesheet" href="motion.css?v=queue1"><script defer src="motion.js?v=filmstrip3"></script></head>
+<link rel="stylesheet" href="style.css?v=share4"><link rel="stylesheet" href="motion.css?v=queue1"><script defer src="motion.js?v=share4"></script></head>
 <body id="top">
 <div class="light"></div><header><a class="logo" href="#top">AI<span>.</span></a>
 <div class="island"><button id="menu" aria-expanded="false" aria-controls="links"><i></i><span>Home</span><svg width="17" height="15" viewBox="0 0 17 15" stroke="currentColor" stroke-width="1.7"><path d="M1 5H16M1 10H16"/></svg></button>
@@ -60,6 +60,11 @@ try{document.documentElement.dataset.theme=localStorage.theme||(matchMedia('(pre
 <canvas id="pointer" hidden aria-hidden="true"></canvas>
 <dialog id="gallery" aria-labelledby="projectTitle">
  <div class="gallery-nav"><span id="count"></span><button aria-label="Close gallery" id="dismiss">×</button></div>
+ <details id="shareProject">
+  <summary>Share project</summary>
+  <div><button id="shareLink">Copy link</button><a id="shareMail">Email</a><button id="shareDevice" hidden>Share…</button></div>
+  <output id="shareStatus"></output>
+ </details>
  <div id="chapters" role="group" aria-label="Jump to project"></div>
  <div id="slide" aria-live="polite"></div>
  <div class="gallery-nav"><button id="previousProject" aria-label="Previous project">←</button><a id="repository">View on GitHub ↗</a><button id="nextProject" aria-label="Next project">→</button></div>
