@@ -653,6 +653,9 @@ function selectProject(index){
  if(stack)slide.append(stack.cloneNode(true))
  slide.querySelectorAll('[style]').forEach(node=>node.style.removeProperty('clip-path'))
  $('#repository').href=project.href
+ $('#shareProject').open=false
+ $('#shareStatus').textContent=''
+ $('#shareMail').href='mailto:?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(project.href)
  $('#count').textContent='Project '+(projectIndex+1)+' / '+projects.length
  if(!reduced.matches)slide.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
 }
@@ -695,6 +698,7 @@ gallery.ontouchend=e=>{
  swipeStart=null
 }
 gallery.onclick=e=>{
+ if(e.target!==gallery)return
  const r=gallery.getBoundingClientRect()
  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)gallery.close()
 }
@@ -887,3 +891,23 @@ function installSwarm(){
  })
 }
 installSwarm()
+
+// Expand sharing actions for the selected chapter. Do not send anything automatically.
+$('#shareLink').onclick=async()=>{
+ const url=$('#repository').href
+ let message
+ try{await navigator.clipboard.writeText(url);message='Link copied'}
+ catch{message=url}
+ if(url===$('#repository').href)$('#shareStatus').textContent=message
+}
+if(navigator.share){
+ const device=$('#shareDevice')
+ device.hidden=false
+ device.onclick=async()=>{
+  const url=$('#repository').href
+  try{await navigator.share({title:$('#projectTitle').textContent,url})}
+  catch(error){
+   if(error.name!=='AbortError' && url===$('#repository').href)$('#shareStatus').textContent=url
+  }
+ }
+}
