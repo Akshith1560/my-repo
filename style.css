@@ -144,36 +144,19 @@ article,.list a,.cards a{backdrop-filter:none}
 .tiles article,#education article{background-clip:padding-box}
 
 
-/* Control feedback and progressive entry. Keep every item visible without motion. */
 :where(button, a[href], [role="tab"], input, select, textarea):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  :where(button:enabled, a[href], [role="tab"]):active {
-    scale: .975;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    :where(button:enabled, nav a[href], [role="tab"]):hover {
-      translate: 0 -2px;
-      transition: translate 200ms cubic-bezier(.2,.85,.25,1.35);
-    }
-  }
-  @supports (animation-timeline: view()) {
-    :where(.cards > *,.tiles > *) {
-      animation: reel-arrive linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 65%;
-    }
-    :where(.cards > *,.tiles > *):nth-child(3n+2) { animation-range-end: entry 80%; }
-    :where(.cards > *,.tiles > *):nth-child(3n) { animation-range-end: entry 95%; }
-    :where(.cards > *,.tiles > *):focus-within { animation: none; }
-  }
+
+/* Film perforations and a sliding frame counter. */
+#chapters {
+  position: relative;
+  padding: 9px 0;
+  background: repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 10px) top / 100% 3px no-repeat,
+              repeating-linear-gradient(90deg,currentColor 0 4px,transparent 4px 10px) bottom / 100% 3px no-repeat;
 }
-@keyframes reel-arrive {
-  from { opacity: .78; translate: 0 10px; }
-  to { opacity: 1; translate: 0 0; }
-}
+#chapters button[aria-pressed=true] { font-weight: 900; outline: 1px solid currentColor; }
 
 #chapters{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 14px}
 #chapters button{flex:1;min-width:30px;min-height:42px;position:relative;font:600 12px monospace;color:inherit;background:transparent;border:0;border-radius:9px}

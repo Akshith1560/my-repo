@@ -675,6 +675,12 @@ $('#dismiss').onclick=()=>gallery.close()
 $('#previousProject').onclick=()=>selectProject(projectIndex-1)
 $('#nextProject').onclick=()=>selectProject(projectIndex+1)
 gallery.onkeydown=e=>{
+ if(e.key==='Home'||e.key==='End'){
+  e.preventDefault()
+  selectProject(e.key==='Home'?0:projects.length-1)
+  chapters[projectIndex].focus()
+  return
+ }
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
   e.preventDefault()
   selectProject(projectIndex+(e.key==='ArrowRight'?1:-1))
