@@ -1,18 +1,6 @@
 const $=s=>document.querySelector(s)
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const links=[...document.querySelectorAll('nav a')]
-const theme=$('#theme')
-function setTheme(dark){
- document.documentElement.dataset.theme=dark?'dark':'light'
- theme.textContent=dark?'☀':'☾'
- theme.title=dark?'Use light mode':'Use dark mode'
- theme.setAttribute('aria-pressed',dark)
-}
-setTheme(document.documentElement.dataset.theme==='dark')
-theme.onclick=()=>{
- setTheme(document.documentElement.dataset.theme!=='dark')
- try{localStorage.theme=document.documentElement.dataset.theme}catch{}
-}
 const compact=matchMedia('(max-width: 900px), (pointer: coarse)')
 const orbit=$('#orbit')
 for(let i=0;i<(compact.matches?28:72);i++){
@@ -422,7 +410,7 @@ function rewindIntro(){
 }
 // A deep link skips the intro. Warm the video when the menu opens.
 $('#menu').addEventListener('click',()=>{
- if(!reduced.matches&&!lights.hasAttribute('src'))prepareIntro(introQuality())
+ if(document.documentElement.dataset.intro!=="skip"&&!reduced.matches&&!lights.hasAttribute('src'))prepareIntro(introQuality())
 })
 function showIntro(){
  return new Promise(resolve=>{
@@ -626,7 +614,7 @@ function motionPreference(){
 }
 motionPreference()
 reduced.addEventListener('change',motionPreference)
-if(!location.hash&&scrollY===0)playFilm()
+if(document.documentElement.dataset.intro!=="skip"&&!location.hash&&scrollY===0)playFilm()
 
 // Keep the project links directly usable outside the gallery.
 const gallery=$('#gallery')
