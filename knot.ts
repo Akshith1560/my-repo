@@ -1,16 +1,16 @@
-// Bundle with esbuild knot.mjs --bundle --minify --outfile=art.js (three 0.170.0)
+// Bundle with esbuild knot.ts --bundle --minify --outfile=art.js (three 0.170.0)
 import {TorusKnotGeometry,Matrix4,Euler} from 'three'
-const canvas=document.querySelector('#knot'),ctx=canvas.getContext('2d')
+const canvas=document.querySelector<HTMLCanvasElement>('#knot')!,ctx=canvas.getContext("2d")!
 const knot=new TorusKnotGeometry(1,.39,240,32)
-const points=knot.attributes.position.clone()
-let yaw=.3,pitch=.6,drag=null
+const points=(knot.attributes.position as import("three").BufferAttribute).clone()
+let yaw=.3,pitch=.6,drag: PointerEvent | null=null
 function draw(){
  const w=canvas.width,h=canvas.height,s=h*.245
  ctx.clearRect(0,0,w,h)
- points.copy(knot.attributes.position).applyMatrix4(new Matrix4().makeRotationFromEuler(
+ points.copy(knot.attributes.position as import("three").BufferAttribute).applyMatrix4(new Matrix4().makeRotationFromEuler(
  new Euler(pitch,yaw,.32)))
  const rings=Array.from({length:240},(_,i)=>i*33)
- const depth=i=>points.getZ(i)+points.getZ(i+16)
+ const depth=(i:number)=>points.getZ(i)+points.getZ(i+16)
  rings.sort((a,b)=>depth(a)-depth(b))
  for(const i of rings){
   ctx.beginPath()
