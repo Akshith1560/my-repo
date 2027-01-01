@@ -51,38 +51,44 @@ measurePage()
 const track=$('#track'),ctx=track.getContext('2d')
 let tilt=0,aim=0,position=reduced.matches?0:-1,target=0,frame=0,last=0
 const stops=[['Projects','work'],['Skills','skills'],['Journey','journey'],['Contact','contact']]
-const tau=Math.PI*2
+/* Begin generated typed-ui */
+const tau = Math.PI * 2;
 // Orthographic projection of the miniature circuit. Heights are in world units.
-function point(x,y,z=0){
- const angle=.61+tilt,c=Math.cos(angle),s=Math.sin(angle)
- return [300+c*x-s*y,227+.55*(s*x+c*y)-z*.835]
+function point(x, y, z = 0) {
+    const angle = .61 + tilt, c = Math.cos(angle), s = Math.sin(angle);
+    return [300 + c * x - s * y, 227 + .55 * (s * x + c * y) - z * .835];
 }
-function face(points,color){
- ctx.beginPath()
- for(const p of points)ctx.lineTo(...p)
- ctx.closePath()
- ctx.fillStyle=color
- ctx.fill()
+function face(points, color) {
+    ctx.beginPath();
+    for (const p of points)
+        ctx.lineTo(...p);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
 }
-function box(x,y,z,w,d,h,colors,angle=0){
- const c=Math.cos(angle),s=Math.sin(angle)
- const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+(i*w*c-j*d*s)/2,y+(i*w*s+j*d*c)/2])
- const base=corners.map(p=>point(...p,z)),roof=corners.map(p=>point(...p,z+h))
- for(let i=0;i<4;i++){
-  const j=(i+1)%4
-  if(base[i][0]>base[j][0])face([base[i],base[j],roof[j],roof[i]],colors[i%2+1])
- }
- face(roof,colors[0])
+function box(x, y, z, w, d, h, colors, angle = 0) {
+    const c = Math.cos(angle), s = Math.sin(angle);
+    const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [x + (i * w * c - j * d * s) / 2, y + (i * w * s + j * d * c) / 2]);
+    const base = corners.map(p => point(...p, z)), roof = corners.map(p => point(...p, z + h));
+    for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        if (base[i][0] > base[j][0])
+            face([base[i], base[j], roof[j], roof[i]], colors[i % 2 + 1]);
+    }
+    face(roof, colors[0]);
 }
-function circle(x,y,z,r,color){
- ctx.beginPath();ctx.ellipse(...point(x,y,z),r,r*.55,0,0,tau);ctx.fillStyle=color;ctx.fill()
+function circle(x, y, z, r, color) {
+    ctx.beginPath();
+    ctx.ellipse(...point(x, y, z), r, r * .55, 0, 0, tau);
+    ctx.fillStyle = color;
+    ctx.fill();
 }
-function route(t){
- const a=t*tau/4+Math.PI/2
- return [151*Math.cos(a),151*Math.sin(a)]
+function route(t) {
+    const a = t * tau / 4 + Math.PI / 2;
+    return [151 * Math.cos(a), 151 * Math.sin(a)];
 }
-const navy=['#344968','#142138','#21304e'],mint=['#a4ffe0','#20a697','#55d6bb'],white=['#faf9ed','#91b3bf','#cee5dc'],orange=['#ffbd69','#ed5537','#ff8651']
-function tree(x,y,h){
+const navy = ['#344968', '#142138', '#21304e'], mint = ['#a4ffe0', '#20a697', '#55d6bb'], white = ['#faf9ed', '#91b3bf', '#cee5dc'], orange = ['#ffbd69', '#ed5537', '#ff8651'];
+/* End generated typed-ui */function tree(x,y,h){
  circle(x+4,y,0,15,'#17394366')
  box(x,y,0,5,5,13,navy)
  for(let k=0;k<2;k++){
