@@ -1,0 +1,14 @@
+{
+  "name": "portfolio-site",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc -p . --noEmit && tsc -p tsconfig.knot.json",
+    "build": "npm run typecheck && tsc -p . && esbuild knot.ts --bundle --minify --outfile=art.js"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "esbuild": "0.27.3",
+    "three": "0.170.0",
+    "typescript": "5.9.3"
+  }
+}
